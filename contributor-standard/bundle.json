@@ -1,0 +1,27 @@
+{
+  "name": "oss-contributor",
+  "version": "0.3.0",
+  "members": [
+    "oss-contribution-workflow",
+    "oss-scouting-and-fit",
+    "oss-issue-craft",
+    "oss-pr-preflight",
+    "oss-fork-and-branch-safety",
+    "test-driven-development",
+    "hermaguard-candidate",
+    "simplify-swarm",
+    "github-pr-review-response",
+    "oss-rework-runbook",
+    "oss-evidence-review",
+    "oss-pr-maintenance",
+    "oss-ci-failure-triage"
+  ],
+  "persona": "oss-contributor",
+  "status": "draft",
+  "copied_members": [
+    "github-pr-review-response",
+    "hermaguard-candidate",
+    "simplify-swarm",
+    "test-driven-development"
+  ]
+}
