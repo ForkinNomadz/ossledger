@@ -1,0 +1,37 @@
+# The OSSLedger plugin package for Hermes Desktop.
+#
+# This folder (`desktop/` in the OSSLedger repository) is the package root: this file is the
+# agent half's manifest, `desktop/plugin.js` is the renderer half the desktop app loads, and
+# `dashboard/` is the backend half. The name here must match `dashboard/manifest.json`'s name, and
+# the build checks that it does.
+#
+# `config_schema` is a mapping, as the host's validator and settings form require. Hermes
+# writes the two plain values to `plugins.entries.ossledger.settings.<key>` in its config, and the
+# secret to its credential file under the name given in `env`, never to the config.
+name: ossledger
+id: ossledger
+version: 0.1.0
+description: "Your OSSLedger pull requests, pending alerts and pod leaderboard, read-only."
+licence: MIT
+desktop:
+  entry: desktop/plugin.js
+  default_enabled: false
+config_schema:
+  platform_url:
+    label: Platform URL
+    type: string
+    required: true
+    description: "The address of your OSSLedger instance, for example https://ledger.example.org"
+  api_token:
+    label: Read-only personal API token
+    type: secret
+    env: OSSLEDGER_API_TOKEN
+    required: true
+    description: >-
+      A read personal API token, created in OSSLedger under Settings. It can only read your own
+      data, it cannot record or claim anything, and it can be revoked there at any time.
+  pod_id:
+    label: Pod id (optional)
+    type: string
+    required: false
+    description: "The id of the pod whose leaderboard to show, from the pod's page in OSSLedger."

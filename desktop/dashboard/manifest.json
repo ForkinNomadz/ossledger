@@ -1,0 +1,19 @@
+{
+  "name": "ossledger",
+  "label": "OSSLedger",
+  "description": "Your OSSLedger pull requests, pending alerts and pod leaderboard, read-only.",
+  "version": "0.1.0",
+  "sdk": "@hermes/plugin-sdk",
+  "tab": {
+    "path": "/ossledger",
+    "hidden": true
+  },
+  "settings": [
+    "platform_url",
+    "api_token",
+    "pod_id"
+  ],
+  "licence": "MIT",
+  "read_only": true,
+  "api": "plugin_api.py"
+}
