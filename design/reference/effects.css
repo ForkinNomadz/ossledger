@@ -1,0 +1,89 @@
+/* Shared design layer: turns the plain structure's fixed colours into tokens each variant sets for dark and light. */
+html{background:var(--bg);color-scheme:var(--scheme,light)}
+body{background:transparent;font-family:var(--font-body);color:var(--ink)}
+#fx-bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;display:block}
+.no-gl #fx-bg{display:none}
+h1,h2,h3,.brand{font-family:var(--font-display)}
+.t-v,.r,.kv dd,.num,code,.code,.events span{font-family:var(--font-num);font-variant-numeric:tabular-nums}
+a{color:var(--link)}
+.side,.card,.tile,#panel aside,.signin{background:var(--panel)}
+.fx-ctl{display:flex;gap:8px;padding:0 4px;flex-wrap:wrap}
+.fx-ctl button,.fx-ctl .btn{min-height:30px;padding:0 10px;font-size:12px;gap:6px}
+.fx-ctl svg{width:15px;height:15px}
+#nav a{justify-content:flex-start;gap:10px}
+#nav a svg{width:18px;height:18px;flex:none}
+#nav a span{margin-left:auto;background:var(--accent);color:var(--on-accent)}
+#nav a[aria-current="page"]{background:var(--nav-on-bg);color:var(--nav-on-ink)}
+button,.btn,select,input[type=text],input[type=url],input[type=number],input[type=search],textarea{background:var(--field,transparent);color:var(--ink);border-color:var(--line2)}
+select option{background:var(--bg);color:var(--ink)}
+button.primary,a.btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+button.primary:hover,a.btn.primary:hover{background:var(--accent-2)}
+tr.new td{background:var(--new-bg)}tr.new td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+.banner{background:var(--own-bg);color:var(--own);border-color:var(--line2)}.banner.bad{background:var(--need-bg);color:var(--need);border-color:var(--need)}
+#toast{background:var(--toast-bg);color:var(--toast-ink)}#toast button{color:var(--toast-ink);border-color:currentColor;background:transparent}
+.c-wait{background:var(--ink3)}.pr b{color:var(--link);text-decoration-color:var(--line2)}.scrim{background:var(--scrim)}
+.bar,.bar-v,.spark i{background:var(--chart)}.heat i{background:var(--accent)}
+.stackbar{background:var(--line)}.code{background:var(--hover);border-color:var(--line2)}code{background:var(--hover)}
+.chip{border-color:var(--line2);color:var(--ink2)}
+.draft{border:0;padding:0 4px;margin-top:auto}.draft label{margin:0;font-weight:500;color:var(--ink3)}
+.search input{background:var(--field,transparent)}
+.tabs{border-color:var(--line2)}tfoot td{border-top-color:var(--ink)}
+.signin{backdrop-filter:blur(16px)}
+.fx-spark{position:fixed;z-index:60;pointer-events:none;width:0;height:0}
+.fx-spark i{position:absolute;left:-1px;top:-1px;width:2px;height:10px;background:var(--accent);border-radius:2px;transform:rotate(var(--a)) translateY(-6px);animation:fx-spark .5s ease-out forwards}
+@keyframes fx-spark{to{transform:rotate(var(--a)) translateY(-26px) scaleY(.2);opacity:0}}
+@media (max-width:760px){.fx-ctl{flex-wrap:nowrap}.fx-ctl .btn{white-space:nowrap}#nav a svg{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* Micro-interactions. Timings measured from transitions.dev: ease cubic-bezier(.22,1,.36,1) (its house curve), 250ms in, 150ms out, 0.97 pre-scale, overshoot cubic-bezier(.34,1.35,.64,1). */
+:root{--ease:cubic-bezier(.22,1,.36,1);--ease-pop:cubic-bezier(.34,1.35,.64,1)}
+button,.btn,#nav a,.tabs a,.tile{transition:transform .15s ease,background-color .15s ease,color .15s ease,border-color .15s ease,box-shadow .25s var(--ease)}
+button:active,.btn:active{transform:scale(.97)}
+#panel aside{animation:fx-panel .25s var(--ease) both}@keyframes fx-panel{from{transform:translateX(28px);opacity:0}}
+.scrim{animation:fx-fade .25s ease both}@keyframes fx-fade{from{opacity:0}}
+#toast:not([hidden]){animation:fx-toast .3s var(--ease-pop) both}@keyframes fx-toast{from{transform:translateY(14px) scale(.97);opacity:0}}
+.tabs{position:relative}.tabs a{position:relative;z-index:1}
+.fx-ind{position:absolute;left:0;top:0;pointer-events:none;width:var(--iw);height:2px;transform:translate(var(--ix),calc(var(--iy) + var(--ih) - 1px));background:var(--accent)}
+.fx-ind.go{transition:transform .25s var(--ease),width .25s var(--ease)}
+.tabs a[aria-current="page"]{border-bottom-color:transparent}
+td select{max-width:150px}
+th{white-space:normal}td select{max-width:130px}@media (max-width:1340px){.card{padding-left:14px;padding-right:14px}td,th{padding-left:6px;padding-right:6px}}
+button,.btn{white-space:nowrap}.ph p{text-wrap:pretty;max-width:92ch}.ph p button{vertical-align:middle}
+#panel aside{background:color-mix(in srgb,var(--bg) 95%,transparent)!important;backdrop-filter:blur(22px)}
+/* Nothing readable sits directly on the moving background: headings, tabs and loose notes get the same surface as cards. */
+.ph{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px 22px;margin-bottom:16px;backdrop-filter:blur(12px)}
+.ph p{margin:6px 0 0}.podpick{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:8px 14px;margin:0 0 14px;backdrop-filter:blur(12px)}
+#main>.hint,#main>.more{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px;display:block}
+.tabs a{background:var(--panel)}
+/* ---- micro-interactions: menu marker, chart fill, loading ---- */
+@keyframes fx-grow{from{transform:scaleY(0)}}@keyframes fx-growx{from{transform:scaleX(0)}}@keyframes fx-pop{from{transform:scale(0)}}
+#nav{position:relative}#nav a{position:relative;z-index:1}#nav a[aria-current="page"]{background:transparent}
+#nav>.fx-ind{height:var(--ih);transform:translate(var(--ix),var(--iy));background:var(--nav-on-bg);border-radius:8px;z-index:0}
+#nav>.fx-ind.go{transition:transform .32s var(--ease),width .32s var(--ease)}
+.bar-v{transform-origin:bottom}.bar,.stackbar i{transform-origin:left}.spark i{transform-origin:bottom}
+.fx-wait .bar-v,.fx-wait.spark i{transform:scaleY(0)}.fx-wait .num,.fx-wait .lab,.fx-wait .sm{opacity:0}.fx-wait.stackbar i,.bar.fx-wait{transform:scaleX(0)}.fx-wait.heat i{transform:scale(0)}
+.fx-go .bar-v{animation:fx-grow var(--fill-d,.7s) var(--fill-e,var(--ease)) both;animation-delay:calc(var(--k,0)*45ms)}
+.fx-go .num,.fx-go .lab,.fx-go .sm{animation:fx-fade .3s ease both;animation-delay:calc(var(--k,0)*45ms + .3s)}
+.fx-go.stackbar i{animation:fx-growx var(--fill-d,.7s) var(--fill-e,var(--ease)) both;animation-delay:calc(var(--k,0)*140ms)}
+.bar.fx-go{animation:fx-growx var(--fill-d,.7s) var(--fill-e,var(--ease)) both}
+.fx-go.spark i{animation:fx-grow .5s var(--fill-e,var(--ease)) both;animation-delay:calc(var(--k,0)*30ms)}
+.fx-go.heat span{display:grid}.fx-go.heat i{animation:fx-pop .35s var(--fill-e,var(--ease-pop)) both;animation-delay:calc(var(--k,0)*22ms)}
+#fx-load{position:fixed;top:0;left:0;right:0;height:3px;z-index:70;pointer-events:none;opacity:0}
+#fx-load i{display:block;height:100%;transform-origin:left;background:var(--accent)}
+#fx-load.run{animation:fx-loadfade .95s linear both}#fx-load.run i{animation:fx-growx .7s var(--ease) both}
+@keyframes fx-loadfade{0%,75%{opacity:1}100%{opacity:0}}
+.ph button.busy{gap:10px;cursor:progress;min-width:170px}.ph button.done{color:var(--merged);border-color:var(--merged)}.ph button svg{width:15px;height:15px;margin-right:6px}
+.fx-prog{display:inline-block;width:64px;height:6px;border-radius:3px;background:var(--line2);overflow:hidden}.fx-prog i{display:block;height:100%;width:0;background:var(--accent)}
+.banner:not(.bad)::after{content:"";display:block;height:6px;margin-top:10px;border-radius:3px;background:linear-gradient(90deg,var(--own) 0 44%,var(--line2) 44% 100%)}
+.banner:not(.bad)::before{content:"";float:right;width:14px;height:14px;margin:3px 0 0 10px;border:2px solid var(--own);border-right-color:transparent;border-radius:50%;animation:fx-spin .8s linear infinite}@keyframes fx-spin{to{transform:rotate(360deg)}}
+#toast{overflow:hidden}#toast:not([hidden])::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--accent);transform-origin:left;animation:fx-timer 7s linear both}@keyframes fx-timer{to{transform:scaleX(0)}}
+.fx-ring{position:fixed;z-index:60;pointer-events:none;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;border:2px solid var(--accent-2);animation:fx-ring .6s var(--ease) forwards}@keyframes fx-ring{to{transform:scale(7);opacity:0}}
+input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px}
+/* ---- theme picker in Settings ---- */
+.themes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:12px 0 6px}
+button.theme{display:grid;gap:4px;height:auto;min-height:0;padding:10px 12px 12px;text-align:left;white-space:normal;align-content:start;justify-items:start;text-transform:none;letter-spacing:0;font-family:var(--font-body);font-size:13px;font-weight:400;line-height:1.4}
+button.theme .sw{display:block;width:100%;height:64px;border-radius:calc(var(--r)/2);margin-bottom:6px;border:1px solid var(--line2)}
+button.theme b{font-size:15px;font-weight:700}button.theme span:last-child{color:var(--ink2)}
+button[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:2px}
+button.theme[aria-pressed="true"] b::after{content:"Selected";margin-left:8px;font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px;background:var(--accent);color:var(--on-accent);vertical-align:middle}
+.modes{align-items:center}.modes .hint{margin:0}
+@media (max-width:760px){.themes{grid-template-columns:1fr}}

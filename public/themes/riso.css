@@ -1,0 +1,249 @@
+/* RISO - the default theme, opens light.
+ *
+ * Two-ink print on paper meets 8-bit: inks out of register, hard 2px outlines, offset
+ * block shadows, pixel type, stepped motion. Every change of state passes through a
+ * 4px checker screen before it turns solid: button hover fills, the loading bar, the
+ * Sync progress, chart bars, page arrival and checkboxes.
+ *
+ * Scoped by html[data-variant="riso"], so the other two themes are inert while it is on.
+ * Fonts: Array (display), Supreme (body), Azeret Mono (figures), each with a system
+ * fallback - the faces are fetched at build time and never committed.
+ */
+
+html[data-variant=riso] {
+  --font-display: 'Array', ui-monospace, monospace;
+  --font-body: 'Supreme', system-ui, sans-serif;
+  --font-num: 'Azeret Mono', ui-monospace, monospace;
+  --r: 0px;
+  --fill-e: steps(7);
+  --fill-d: .55s;
+  --screen: repeating-conic-gradient(#000 0 25%, #0000 0 50%) 0 0/4px 4px;
+}
+
+html[data-variant=riso][data-theme=light] {
+  --scheme: light; --bg: #f2ead8; --panel: #fbf6e9; --field: #ffffff; --ink: #1d1a26;
+  --ink2: #3d394b; --ink3: #5a556b; --line: rgba(29, 26, 38, .22); --line2: #1d1a26;
+  --hover: #fff3b0; --accent: #ff48b0; --accent-2: #ff7cc6; --on-accent: #1d1a26;
+  --need: #c8102e; --need-bg: #ffd9e6; --wait-bg: #e9e1cc; --own: #0050a8; --own-bg: #d6e6f7;
+  --link: #0050a8; --merged: #00767c; --closed: #232430; --chart: #0078bf;
+  --nav-on-bg: #1d1a26; --nav-on-ink: #ffe800; --toast-bg: #1d1a26; --toast-ink: #ffe800;
+  --scrim: rgba(29, 26, 38, .45); --new-bg: #fff3b0; --hi: #ffe800;
+  --s1: #0078bf; --s2: #ff48b0; --s3: #f0c800; --s4: #00a3a8; --ground: #f2ead8;
+}
+
+html[data-variant=riso][data-theme=dark] {
+  --scheme: dark; --bg: #15121f; --panel: #1e1a2b; --field: #15121f; --ink: #f4efe1;
+  --ink2: #d2ccbe; --ink3: #a8a295; --line: rgba(244, 239, 225, .2); --line2: #f4efe1;
+  --hover: rgba(255, 232, 0, .1); --accent: #ff5cb8; --accent-2: #ff8ccd; --on-accent: #15121f;
+  --need: #ff8a9d; --need-bg: rgba(255, 92, 140, .18); --wait-bg: rgba(244, 239, 225, .1);
+  --own: #74d2ff; --own-bg: rgba(60, 170, 255, .16); --link: #74d2ff; --merged: #4fe0c8;
+  --closed: #6b6455; --chart: #74d2ff; --nav-on-bg: #ffe800; --nav-on-ink: #15121f;
+  --toast-bg: #ffe800; --toast-ink: #15121f; --scrim: rgba(8, 6, 14, .66);
+  --new-bg: rgba(255, 232, 0, .08); --hi: #ffe800;
+  --s1: #2a9df4; --s2: #ff5cb8; --s3: #ffe800; --s4: #4fe0c8; --ground: #15121f;
+}
+
+[data-variant=riso] #fx-bg { image-rendering: pixelated; }
+[data-variant=riso] .side { border-right: 2px solid var(--line2); }
+[data-variant=riso] .brand { font-size: 26px; font-weight: 400; letter-spacing: .02em; text-shadow: 2px 2px 0 var(--s2); }
+[data-variant=riso] .brand span { font-family: var(--font-num); text-shadow: none; letter-spacing: 0; }
+
+[data-variant=riso] #nav a {
+  border-radius: 0; font-family: var(--font-num); font-size: 12px; text-transform: uppercase;
+  letter-spacing: .04em; border: 2px solid transparent; transition: none;
+}
+[data-variant=riso] #nav a:hover { background: var(--hover); color: var(--ink); border-color: var(--line2); }
+[data-variant=riso] #nav a[aria-current="page"], [data-variant=riso] #nav a[aria-current="page"]:hover {
+  background: transparent; border-color: transparent; color: var(--nav-on-ink);
+}
+[data-variant=riso] #nav > .fx-ind { border-radius: 0; border: 2px solid var(--line2); box-shadow: 3px 3px 0 var(--s2); }
+[data-variant=riso] #nav > .fx-ind.go { transition: transform .24s steps(5), width .24s steps(5); }
+[data-variant=riso] #nav > .fx-ind::after {
+  content: ""; position: absolute; right: 6px; top: 50%; width: 8px; height: 8px; margin-top: -4px;
+  background: repeating-conic-gradient(var(--nav-on-ink) 0 25%, transparent 0 50%) 0 0/4px 4px;
+}
+[data-variant=riso] #nav a span { border-radius: 0; border: 2px solid var(--line2); padding: 0 5px; }
+[data-variant=riso] #nav a[aria-current="page"] span { border-color: var(--nav-on-ink); }
+
+[data-variant=riso] .ph { border: 2px solid var(--line2); box-shadow: 6px 6px 0 var(--s1); backdrop-filter: none; margin-bottom: 22px; }
+[data-variant=riso] .ph h1 { font-size: 46px; font-weight: 400; letter-spacing: .01em; line-height: 1; margin: 0; text-shadow: 3px 3px 0 var(--s2); }
+[data-variant=riso] .ph p { margin-top: 10px; }
+[data-variant=riso] h2 { font-family: var(--font-num); font-size: 14px; font-weight: 500; text-transform: uppercase; letter-spacing: .08em; }
+[data-variant=riso] h2::before { content: ""; display: inline-block; width: 9px; height: 9px; background: var(--s2); margin-right: 8px; box-shadow: 3px 3px 0 var(--s1); }
+[data-variant=riso] h3 { font-family: var(--font-num); font-size: 13px; text-transform: uppercase; letter-spacing: .05em; }
+
+[data-variant=riso] .card, [data-variant=riso] .tile, [data-variant=riso] #main > .hint, [data-variant=riso] #main > .more {
+  border: 2px solid var(--line2); border-radius: 0; backdrop-filter: none;
+}
+[data-variant=riso] .card { box-shadow: 6px 6px 0 var(--s1); margin-bottom: 24px; }
+[data-variant=riso] .two { gap: 24px; }
+[data-variant=riso] .tiles { gap: 18px; margin-bottom: 24px; }
+[data-variant=riso] .tile { padding: 14px 16px; transition: none; }
+[data-variant=riso] .tile:nth-child(1) { box-shadow: 6px 6px 0 var(--s2); }
+[data-variant=riso] .tile:nth-child(2) { box-shadow: 6px 6px 0 var(--s1); }
+[data-variant=riso] .tile:nth-child(3) { box-shadow: 6px 6px 0 var(--s3); }
+[data-variant=riso] .tile:nth-child(4) { box-shadow: 6px 6px 0 var(--s4); }
+[data-variant=riso] .tile:hover { transform: translate(-3px, -3px); background: var(--hover); }
+[data-variant=riso] .tile:nth-child(1):hover { box-shadow: 9px 9px 0 var(--s2); }
+[data-variant=riso] .tile:nth-child(2):hover { box-shadow: 9px 9px 0 var(--s1); }
+[data-variant=riso] .tile:nth-child(3):hover { box-shadow: 9px 9px 0 var(--s3); }
+[data-variant=riso] .tile:nth-child(4):hover { box-shadow: 9px 9px 0 var(--s4); }
+[data-variant=riso] .t-l { font-family: var(--font-num); font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: var(--ink2); }
+[data-variant=riso] .t-v { font-family: var(--font-display); font-size: 50px; font-weight: 400; line-height: 1; }
+[data-variant=riso] .t-n { font-size: 12px; }
+
+[data-variant=riso] button, [data-variant=riso] .btn {
+  border-radius: 0; border: 2px solid var(--line2); background: var(--panel); font-family: var(--font-num);
+  font-size: 12px; text-transform: uppercase; letter-spacing: .04em; box-shadow: 3px 3px 0 var(--line2);
+  transition: none; position: relative; isolation: isolate;
+}
+[data-variant=riso] button:active, [data-variant=riso] .btn:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--line2); }
+[data-variant=riso] button.primary, [data-variant=riso] a.btn.primary { background: var(--accent); color: var(--on-accent); border-color: var(--line2); }
+[data-variant=riso] td.a button { margin-bottom: 4px; }
+[data-variant=riso] select, [data-variant=riso] input[type=text], [data-variant=riso] input[type=url],
+[data-variant=riso] input[type=number], [data-variant=riso] input[type=search], [data-variant=riso] textarea {
+  border-radius: 0; border: 2px solid var(--line2); font-family: var(--font-num); font-size: 12px;
+}
+
+[data-variant=riso] .tabs { gap: 8px; border: 0; margin-bottom: 20px; }
+[data-variant=riso] .tabs a {
+  border: 2px solid var(--line2); margin: 0; padding: 7px 12px; font-family: var(--font-num);
+  font-size: 12px; text-transform: uppercase; letter-spacing: .04em; transition: none;
+}
+[data-variant=riso] .tabs a[aria-current="page"] { color: var(--nav-on-ink); background: transparent; }
+[data-variant=riso] .tabs a[aria-current="page"] span { color: var(--nav-on-ink); }
+[data-variant=riso] .fx-ind { height: var(--ih); transform: translate(var(--ix), var(--iy)); background: var(--nav-on-bg); box-shadow: 3px 3px 0 var(--s2); }
+[data-variant=riso] .fx-ind.go { transition: transform .2s steps(4), width .2s steps(4); }
+
+[data-variant=riso] th { font-family: var(--font-num); text-transform: uppercase; letter-spacing: .06em; font-size: 11px; border-bottom: 2px solid var(--line2); color: var(--ink2); }
+[data-variant=riso] tbody tr:hover td { background: var(--hover); }
+[data-variant=riso] .pr b { color: var(--ink); text-decoration: none; }
+[data-variant=riso] .pr:hover b { background: var(--hi); color: #1d1a26; }
+[data-variant=riso] .badge, [data-variant=riso] .chip { border-radius: 0; border: 2px solid currentColor; font-family: var(--font-num); text-transform: uppercase; font-size: 11px; letter-spacing: .03em; padding: 1px 6px; }
+
+[data-variant=riso] .bar-v { border: 2px solid var(--line2); border-bottom: 0; border-radius: 0; background: repeating-conic-gradient(var(--chart) 0 25%, transparent 0 50%) 0 0/4px 4px, var(--panel); width: 74%; }
+[data-variant=riso] .bar { height: 12px; border: 2px solid var(--line2); border-radius: 0; background: repeating-conic-gradient(var(--chart) 0 25%, transparent 0 50%) 0 0/4px 4px; }
+[data-variant=riso] .stackbar { height: 18px; border: 2px solid var(--line2); border-radius: 0; background: var(--panel); }
+[data-variant=riso] .stackbar.thin { height: 14px; }
+[data-variant=riso] .stackbar i + i { border-left: 2px solid var(--line2); }
+[data-variant=riso] .c-wait { background: repeating-conic-gradient(var(--ink3) 0 25%, transparent 0 50%) 0 0/4px 4px; }
+[data-variant=riso] .c-closed { background: repeating-linear-gradient(45deg, var(--ink3) 0 2px, transparent 2px 5px); }
+[data-variant=riso] .c-merged { background: var(--merged); }
+[data-variant=riso] .c-need { background: var(--accent); }
+[data-variant=riso] .c-own { background: var(--s1); }
+[data-variant=riso] .legend i { border-radius: 0; border: 1px solid var(--line2); }
+[data-variant=riso] .spark i { border-radius: 0; width: 5px; }
+[data-variant=riso] .heat i { border-radius: 0; background: var(--s1); }
+[data-variant=riso] .kv dd { font-family: var(--font-display); font-size: 30px; font-weight: 400; }
+
+[data-variant=riso] #panel aside { border-left: 2px solid var(--line2); background: var(--panel) !important; backdrop-filter: none; box-shadow: -8px 0 0 var(--s2); }
+[data-variant=riso] #panel h2 { font-family: var(--font-body); text-transform: none; letter-spacing: 0; font-size: 18px; font-weight: 700; }
+[data-variant=riso] #panel h2::before { display: none; }
+[data-variant=riso] #toast { border-radius: 0; border: 2px solid var(--line2); box-shadow: 5px 5px 0 var(--s2); font-family: var(--font-num); font-size: 12px; }
+[data-variant=riso] .fx-spark i { width: 5px; height: 5px; border-radius: 0; background: var(--s2); }
+[data-variant=riso] .fx-spark i:nth-child(odd) { background: var(--s1); }
+[data-variant=riso] .banner { border-radius: 0; border: 2px solid var(--line2); }
+
+/* Page arrival: each block steps in, and the heading's inks come into register. */
+[data-variant=riso] #main.enter > * { animation: rs-in .4s steps(5) both; animation-delay: calc(var(--i, 0) * 70ms); }
+@keyframes rs-in { from { opacity: 0; transform: translate(-10px, 10px); } }
+[data-variant=riso] #main.enter .ph h1 { animation: rs-reg .7s steps(6) both; }
+@keyframes rs-reg {
+  from { text-shadow: 14px 10px 0 var(--s2), -10px -6px 0 var(--s1); }
+  to { text-shadow: 3px 3px 0 var(--s2), 0 0 0 var(--s1); }
+}
+[data-variant=riso] #panel aside { animation: fx-panel .2s steps(4) both; }
+[data-variant=riso] #toast:not([hidden]) { animation: fx-toast .2s steps(3) both; }
+[data-variant=riso] .fx-go .bar-v { animation-name: rs-bar; }
+@keyframes rs-bar {
+  0% { transform: scaleY(0); background-size: 12px 12px, auto; }
+  60% { background-size: 8px 8px, auto; }
+  100% { transform: scaleY(1); background-size: 4px 4px, auto; }
+}
+[data-variant=riso] .bar.fx-go { animation-name: rs-barx; }
+@keyframes rs-barx { 0% { transform: scaleX(0); background-size: 12px 12px; } 100% { transform: scaleX(1); background-size: 4px 4px; } }
+
+/* The dither screen: hover fills, and page arrival, both resolve through a checker. */
+@property --mw { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+[data-variant=riso] button::before, [data-variant=riso] .btn::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; background: var(--hi); opacity: 0;
+  -webkit-mask: linear-gradient(#000 0 0) 0 0/var(--mw) 100% no-repeat, var(--screen);
+  mask: linear-gradient(#000 0 0) 0 0/var(--mw) 100% no-repeat, var(--screen);
+  transition: --mw .28s steps(6);
+}
+[data-variant=riso] button:hover, [data-variant=riso] .btn:hover,
+[data-variant=riso] button.primary:hover, [data-variant=riso] a.btn.primary:hover { background: var(--panel); color: var(--ink); }
+[data-variant=riso][data-theme=light] button.primary:hover, [data-variant=riso][data-theme=light] a.btn.primary:hover { background: var(--accent); }
+[data-variant=riso] button:hover::before, [data-variant=riso] .btn:hover::before { opacity: 1; --mw: 100%; }
+[data-variant=riso] button:hover, [data-variant=riso] .btn:hover { color: #1d1a26; transition: color 0s .2s; }
+[data-variant=riso] #main.enter > .card, [data-variant=riso] #main.enter > .two > * {
+  animation: rs-dither .55s steps(8) both; animation-delay: calc(var(--i, 0) * 70ms);
+  -webkit-mask: linear-gradient(#000 0 0) 0 0/var(--mw) 100% no-repeat, repeating-conic-gradient(#000 0 25%, #0000 0 50%) 0 0/6px 6px;
+  mask: linear-gradient(#000 0 0) 0 0/var(--mw) 100% no-repeat, repeating-conic-gradient(#000 0 25%, #0000 0 50%) 0 0/6px 6px;
+}
+@keyframes rs-dither { from { --mw: 0%; } to { --mw: 100%; } }
+[data-variant=riso] #main.enter > .two, [data-variant=riso] #main.enter > .tiles { animation: none; }
+
+[data-variant=riso] #fx-load { height: 10px; border-bottom: 2px solid var(--line2); background: var(--panel); }
+[data-variant=riso] #fx-load i { background: repeating-conic-gradient(var(--s1) 0 25%, var(--s2) 0 50%) 0 0/6px 6px; }
+[data-variant=riso] #fx-load.run i { animation: fx-growx .6s steps(9) both; }
+[data-variant=riso] .fx-prog { height: 10px; width: 72px; border-radius: 0; border: 2px solid var(--line2); background: var(--panel); }
+[data-variant=riso] .fx-prog i { background: repeating-conic-gradient(var(--s1) 0 25%, transparent 0 50%) 0 0/4px 4px; }
+[data-variant=riso] .banner:not(.bad)::after {
+  height: 12px; border-radius: 0; border: 2px solid var(--line2);
+  background: repeating-conic-gradient(var(--s1) 0 25%, transparent 0 50%) 0 0/4px 4px no-repeat, var(--panel);
+  background-size: 4px 4px, auto; background-repeat: repeat, no-repeat;
+  animation: rs-march .5s steps(2) infinite;
+}
+@keyframes rs-march { to { background-position: 4px 0, 0 0; } }
+[data-variant=riso] .banner:not(.bad)::before {
+  border-radius: 0; border: 0; width: 12px; height: 12px;
+  background: repeating-conic-gradient(var(--own) 0 25%, transparent 0 50%) 0 0/6px 6px;
+  animation: rs-blink .6s steps(2) infinite;
+}
+@keyframes rs-blink { 50% { background-position: 6px 0; } }
+[data-variant=riso] #toast:not([hidden])::after { height: 6px; background: repeating-conic-gradient(var(--toast-ink) 0 25%, transparent 0 50%) 0 0/4px 4px; animation: fx-timer 7s steps(28) both; }
+[data-variant=riso] input[type=checkbox] {
+  appearance: none; -webkit-appearance: none; width: 18px; height: 18px; border: 2px solid var(--line2);
+  background: var(--panel); margin: 0; flex: none;
+}
+[data-variant=riso] input[type=checkbox]:checked {
+  background: repeating-conic-gradient(var(--s2) 0 25%, var(--hi) 0 50%) 0 0/4px 4px;
+  box-shadow: inset 0 0 0 2px var(--panel);
+}
+
+@media (max-width: 760px) {
+  [data-variant=riso] .ph h1 { font-size: 32px; }
+  [data-variant=riso] .t-v { font-size: 36px; }
+  [data-variant=riso] .side { border-right: 0; border-bottom: 2px solid var(--line2); }
+  /* No sliding marker on a phone (app.css), so the current page wears the marker's own look. */
+  [data-variant=riso] #nav a[aria-current="page"], [data-variant=riso] #nav a[aria-current="page"]:hover {
+    background: var(--nav-on-bg); border-color: var(--line2); box-shadow: 3px 3px 0 var(--s2);
+  }
+}
+
+@media (max-width: 460px) {
+  /* FIX-PAGES FP-2 (B2): the tab strip gets the same call the menu did. app.css hides the
+   * sliding marker at this width, so the current tab wears the marker's own look itself -
+   * nav-on-bg behind, nav-on-ink on it - in both modes. */
+  [data-variant=riso] .tabs a[aria-current="page"] {
+    background: var(--nav-on-bg); color: var(--nav-on-ink); box-shadow: 3px 3px 0 var(--s2);
+  }
+  [data-variant=riso] .tabs a[aria-current="page"] span { color: var(--nav-on-ink); }
+}
+
+/* ---- the project colours of the Reviews tab (FEAT-R, R1) --------------------
+ * One fixed set per mode, assigned by the repository's position in the pod's own repository list,
+ * so a project reads the same in the chart, in the dropdown, on the row's own edge and in a
+ * section's heading. Colours only: every one of them is a token, so the tab repaints with the
+ * theme rather than carrying a palette of its own.
+ */
+html[data-variant=riso][data-theme=dark] {
+  --project-1: #2a9df4; --project-2: #4fe0c8; --project-3: #ffe800; --project-4: #ff5cb8; --project-5: #ff9a3c;
+  /* FEAT-AML: one fixed six-colour set per look for members (avatars, lines, bars, cards). */
+  --m1: #2a9df4; --m2: #f4efe1; --m3: #4fe0c8; --m4: #ffe800; --m5: #ff5cb8; --m6: #ff9a3c;
+}
+html[data-variant=riso][data-theme=light] {
+  --project-1: #0078bf; --project-2: #00a3a8; --project-3: #d4a900; --project-4: #ff48b0; --project-5: #e2571e;
+  --m1: #0078bf; --m2: #1d1a26; --m3: #00a3a8; --m4: #d4a900; --m5: #ff48b0; --m6: #e2571e;
+}

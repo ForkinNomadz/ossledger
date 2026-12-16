@@ -1,0 +1,13 @@
+/* The riso theme's own faces. Committed, with the licence text beside each family.
+ *
+ * The client asks for the ACTIVE theme's stylesheet only, so a theme fetches only its own
+ * faces: Array, Supreme and Azeret Mono. Each stack in themes/riso.css ends on a system fallback, so the
+ * interface is complete even if a face fails to load.
+ */
+
+@font-face { font-family: 'Array'; font-style: normal; font-weight: 400; font-display: swap; src: url('/app/fonts/array/array-400.woff2') format('woff2'); }
+@font-face { font-family: 'Supreme'; font-style: normal; font-weight: 400; font-display: swap; src: url('/app/fonts/supreme/supreme-400.woff2') format('woff2'); }
+@font-face { font-family: 'Supreme'; font-style: normal; font-weight: 500; font-display: swap; src: url('/app/fonts/supreme/supreme-500.woff2') format('woff2'); }
+@font-face { font-family: 'Supreme'; font-style: normal; font-weight: 700; font-display: swap; src: url('/app/fonts/supreme/supreme-700.woff2') format('woff2'); }
+@font-face { font-family: 'Azeret Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url('/app/fonts/azeret-mono/azeret-mono-400.woff2') format('woff2'); }
+@font-face { font-family: 'Azeret Mono'; font-style: normal; font-weight: 500; font-display: swap; src: url('/app/fonts/azeret-mono/azeret-mono-500.woff2') format('woff2'); }

@@ -1,0 +1,11 @@
+/* The tide theme's own faces. Committed, with the licence text beside each family.
+ *
+ * The client asks for the ACTIVE theme's stylesheet only, so a theme fetches only its own
+ * faces: Cabinet Grotesk and General Sans. Each stack in themes/tide.css ends on a system fallback, so the
+ * interface is complete even if a face fails to load.
+ */
+
+@font-face { font-family: 'Cabinet Grotesk'; font-style: normal; font-weight: 700; font-display: swap; src: url('/app/fonts/cabinet-grotesk/cabinet-grotesk-700.woff2') format('woff2'); }
+@font-face { font-family: 'Cabinet Grotesk'; font-style: normal; font-weight: 800; font-display: swap; src: url('/app/fonts/cabinet-grotesk/cabinet-grotesk-800.woff2') format('woff2'); }
+@font-face { font-family: 'General Sans'; font-style: normal; font-weight: 400; font-display: swap; src: url('/app/fonts/general-sans/general-sans-400.woff2') format('woff2'); }
+@font-face { font-family: 'General Sans'; font-style: normal; font-weight: 600; font-display: swap; src: url('/app/fonts/general-sans/general-sans-600.woff2') format('woff2'); }

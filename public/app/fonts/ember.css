@@ -1,0 +1,12 @@
+/* The ember theme's own faces. Committed, with the licence text beside each family.
+ *
+ * The client asks for the ACTIVE theme's stylesheet only, so a theme fetches only its own
+ * faces: Clash Display, Satoshi and JetBrains Mono. Each stack in themes/ember.css ends on a system fallback, so the
+ * interface is complete even if a face fails to load.
+ */
+
+@font-face { font-family: 'Clash Display'; font-style: normal; font-weight: 500; font-display: swap; src: url('/app/fonts/clash-display/clash-display-500.woff2') format('woff2'); }
+@font-face { font-family: 'Clash Display'; font-style: normal; font-weight: 600; font-display: swap; src: url('/app/fonts/clash-display/clash-display-600.woff2') format('woff2'); }
+@font-face { font-family: 'Satoshi'; font-style: normal; font-weight: 400; font-display: swap; src: url('/app/fonts/satoshi/satoshi-400.woff2') format('woff2'); }
+@font-face { font-family: 'Satoshi'; font-style: normal; font-weight: 700; font-display: swap; src: url('/app/fonts/satoshi/satoshi-700.woff2') format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url('/app/fonts/jetbrains-mono/jetbrains-mono-400.woff2') format('woff2'); }

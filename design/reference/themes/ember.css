@@ -1,0 +1,48 @@
+/* EMBER. Hex cells woken by an aurora. Warm glass panels, a light that follows the pointer along every border. */
+html[data-variant=ember]{--font-display:'Clash Display',system-ui,sans-serif;--font-body:'Satoshi',system-ui,sans-serif;--font-num:'JetBrains Mono',ui-monospace,monospace;--r:14px}
+html[data-variant=ember][data-theme=dark]{--scheme:dark;--bg:#0b0502;--panel:rgba(38,19,10,.8);--glass:linear-gradient(165deg,rgba(70,34,15,.8),rgba(30,15,8,.9) 42%,rgba(16,8,4,.93));--field:rgba(255,200,150,.06);--ink:#f8f3ec;--ink2:#dcd3c9;--ink3:#b5aba0;--line:rgba(255,186,120,.18);--line2:rgba(255,186,120,.34);--hover:rgba(255,170,90,.09);--accent:#f59e3d;--accent-2:#ffb968;--on-accent:#1c0e04;--need:#ffa08c;--need-bg:rgba(255,110,90,.17);--wait-bg:rgba(255,235,215,.1);--own:#a9cdf5;--own-bg:rgba(120,170,255,.16);--link:#a9d4f5;--merged:#84d6a6;--closed:#7a6c62;--chart:#7fb4d9;--nav-on-bg:rgba(245,158,61,.17);--nav-on-ink:#ffffff;--toast-bg:#f8f3ec;--toast-ink:#1c0e04;--scrim:rgba(5,2,0,.62);--new-bg:rgba(127,180,217,.08);--glow:rgba(245,158,61,.12);--rim-a:rgba(255,190,110,.9);--rim-b:rgba(255,120,40,.0)}
+html[data-variant=ember][data-theme=light]{--scheme:light;--bg:#f3ebe0;--panel:rgba(255,249,240,.86);--glass:linear-gradient(165deg,rgba(255,252,246,.92),rgba(255,244,228,.84) 45%,rgba(252,236,214,.86));--field:rgba(255,255,255,.7);--ink:#1f1a16;--ink2:#4a433d;--ink3:#6a625b;--line:rgba(140,70,10,.16);--line2:rgba(140,70,10,.32);--hover:rgba(200,110,30,.07);--accent:#b4530a;--accent-2:#964305;--on-accent:#fff7ec;--need:#a3341f;--need-bg:#fbe3d9;--wait-bg:rgba(60,30,0,.07);--own:#234a78;--own-bg:#e3ecf7;--link:#0b5cad;--merged:#2f6b4f;--closed:#b9afa3;--chart:#3f7fae;--nav-on-bg:rgba(180,83,10,.12);--nav-on-ink:#1f1a16;--toast-bg:#1f1a16;--toast-ink:#ffffff;--scrim:rgba(42,22,8,.36);--new-bg:rgba(63,127,174,.07);--glow:rgba(180,83,10,.08);--rim-a:rgba(190,90,10,.75);--rim-b:rgba(190,90,10,0)}
+[data-variant=ember] .side{backdrop-filter:blur(14px);border-right:1px solid var(--line)}
+[data-variant=ember] .brand{font-size:20px;font-weight:600;letter-spacing:.01em}
+[data-variant=ember] .ph h1{font-size:36px;font-weight:600;letter-spacing:-.01em;display:inline-block;position:relative;padding-bottom:6px;margin:0}
+[data-variant=ember] .ph h1::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:56px;border-radius:2px;background:linear-gradient(90deg,var(--accent),transparent)}
+[data-variant=ember] .ph p{margin-top:8px}
+[data-variant=ember] h2{font-size:17px;font-weight:600;letter-spacing:.005em}
+[data-variant=ember] .card,[data-variant=ember] .tile{position:relative;border:1px solid var(--line);border-radius:var(--r);backdrop-filter:blur(10px)}
+[data-variant=ember] .card::before,[data-variant=ember] .tile::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:radial-gradient(260px circle at var(--mx,-600px) var(--my,-600px),var(--accent),transparent 70%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+[data-variant=ember] .card::after,[data-variant=ember] .tile::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(420px circle at var(--mx,-600px) var(--my,-600px),var(--glow),transparent 62%)}
+[data-variant=ember] .tile{padding:16px 18px;gap:4px}[data-variant=ember] .tile:hover{transform:translateY(-3px);border-color:var(--line2);box-shadow:0 14px 34px -18px var(--accent)}
+[data-variant=ember] .t-l{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink2);font-weight:700}
+[data-variant=ember] .t-v{font-family:var(--font-display);font-size:38px;font-weight:600;letter-spacing:-.01em}
+[data-variant=ember] button,[data-variant=ember] .btn{border-radius:10px;position:relative;overflow:hidden}
+[data-variant=ember] button:hover,[data-variant=ember] .btn:hover{background:var(--hover);border-color:var(--accent)}
+[data-variant=ember] button.primary,[data-variant=ember] a.btn.primary{background:linear-gradient(180deg,var(--accent-2),var(--accent));font-weight:700}
+[data-variant=ember] button.primary::after,[data-variant=ember] a.btn.primary::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-18deg);transition:left .5s var(--ease)}
+[data-variant=ember] button.primary:hover::after,[data-variant=ember] a.btn.primary:hover::after{left:120%}
+[data-variant=ember] #nav a{border-radius:10px}[data-variant=ember] #nav a:hover{background:var(--hover);color:var(--ink)}
+[data-variant=ember] #nav>.fx-ind{border-radius:10px;box-shadow:inset 3px 0 0 var(--accent),0 0 22px -8px var(--accent)}
+[data-variant=ember] .tabs{border:0;gap:8px}[data-variant=ember] .tabs a{border:1px solid var(--line);border-radius:999px;padding:6px 14px;margin:0}
+[data-variant=ember] .tabs a[aria-current="page"]{color:var(--on-accent);border-color:transparent}[data-variant=ember] .tabs a[aria-current="page"] span{color:var(--on-accent)}
+[data-variant=ember] .fx-ind{height:var(--ih);border-radius:999px;transform:translate(var(--ix),var(--iy));background:linear-gradient(180deg,var(--accent-2),var(--accent))}
+[data-variant=ember] th{text-transform:uppercase;letter-spacing:.07em;font-size:11px}[data-variant=ember] tbody tr:hover td{background:var(--hover)}
+[data-variant=ember] .badge{border-radius:6px}[data-variant=ember] .bar,[data-variant=ember] .bar-v{background:var(--chart)}[data-variant=ember] .bar-v{border-radius:4px 4px 0 0}[data-variant=ember] .heat i{background:var(--chart)}
+[data-variant=ember] .stackbar{border-radius:8px;height:14px}
+[data-variant=ember] #main.enter>*{animation:em-rise .6s var(--ease) both;animation-delay:calc(var(--i,0)*60ms)}
+@keyframes em-rise{from{opacity:0;transform:translateY(16px)}}
+[data-variant=ember] #main.enter .tile{animation:em-ignite 1s var(--ease) both;animation-delay:calc(120ms + var(--j,0)*90ms)}
+@keyframes em-ignite{0%{opacity:0;transform:scale(.96);box-shadow:0 0 0 1px var(--accent),0 0 38px -4px var(--accent)}45%{opacity:1;transform:none;box-shadow:0 0 0 1px var(--accent),0 0 38px -4px var(--accent)}100%{box-shadow:0 0 0 0 transparent}}
+[data-variant=ember] #main.enter .ph h1::after{animation:em-line .8s var(--ease) .2s both;transform-origin:left}@keyframes em-line{from{transform:scaleX(0)}}
+[data-variant=ember] .pr b{color:var(--ink);text-decoration-color:var(--line2)}[data-variant=ember] .pr:hover b{color:var(--link)}[data-variant=ember] #nav a[aria-current="page"] svg{color:var(--accent)}[data-variant=ember] .ph,[data-variant=ember] .podpick{backdrop-filter:blur(10px)}
+[data-variant=ember] #fx-load i{background:linear-gradient(90deg,transparent,var(--accent) 60%,#fff);box-shadow:0 0 14px var(--accent)}
+[data-variant=ember] .fx-go .bar-v{animation-name:em-bar}@keyframes em-bar{0%{transform:scaleY(0);filter:brightness(2.2)}70%{transform:scaleY(1.04)}100%{transform:scaleY(1);filter:none}}
+[data-variant=ember] .fx-prog i{background:linear-gradient(90deg,var(--accent),var(--accent-2));box-shadow:0 0 8px var(--accent)}
+/* Smoked amber glass: panels are tinted glass the aurora glows through, with a molten rim that travels slowly round each one. Text stays neutral so it never fights the amber. */
+@property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
+[data-variant=ember] .card,[data-variant=ember] .tile,[data-variant=ember] .ph,[data-variant=ember] .side,[data-variant=ember] .podpick,[data-variant=ember] #main>.hint{background:var(--glass);backdrop-filter:blur(16px) saturate(170%);box-shadow:inset 0 1px 0 rgba(255,214,170,.16),0 18px 40px -28px rgba(0,0,0,.8)}
+[data-variant=ember] .ph{position:relative}
+[data-variant=ember] .card::before,[data-variant=ember] .tile::before,[data-variant=ember] .ph::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:radial-gradient(260px circle at var(--mx,-600px) var(--my,-600px),var(--accent),transparent 70%),conic-gradient(from var(--ang),var(--rim-b) 0deg,var(--rim-a) 38deg,var(--rim-b) 90deg,var(--rim-b) 180deg,var(--rim-a) 214deg,var(--rim-b) 262deg,var(--rim-b) 360deg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:em-rim 14s linear infinite}
+[data-variant=ember] .tile:nth-child(2)::before,[data-variant=ember] .two>:nth-child(2)::before{animation-delay:-5s}[data-variant=ember] .tile:nth-child(3)::before{animation-delay:-9s}[data-variant=ember] .tile:nth-child(4)::before{animation-delay:-3s}
+@keyframes em-rim{to{--ang:360deg}}
+[data-variant=ember] .tile .t-v{background:linear-gradient(180deg,var(--ink) 55%,var(--accent-2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+[data-variant=ember][data-theme=light] .tile .t-v{background:none;-webkit-text-fill-color:currentColor}
+[data-variant=ember] tbody tr:hover td{background:linear-gradient(90deg,var(--hover),transparent)}

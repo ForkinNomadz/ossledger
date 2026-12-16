@@ -1,0 +1,151 @@
+/* TIDE - opens dark.
+ *
+ * Frosted glass floating on folding silk: big soft radii, gradient figures, tiles that
+ * tilt toward the pointer, a marker that pops between tabs. The background is a slowly
+ * folding colour field the pointer pulls toward it.
+ *
+ * Scoped by html[data-variant="tide"]. Fonts: Cabinet Grotesk (display), General Sans
+ * (body and figures), each with a system fallback.
+ */
+
+html[data-variant=tide] {
+  --font-display: 'Cabinet Grotesk', system-ui, sans-serif;
+  --font-body: 'General Sans', system-ui, sans-serif;
+  --font-num: 'General Sans', ui-monospace, monospace;
+  --r: 22px;
+  --fill-e: var(--ease-pop);
+  --fill-d: .8s;
+}
+
+html[data-variant=tide][data-theme=dark] {
+  --scheme: dark; --bg: #0b0b1e; --panel: rgba(13, 13, 24, .84); --field: rgba(255, 255, 255, .06);
+  --ink: #f6f6f8; --ink2: #d2d3da; --ink3: #a6a8b5; --line: rgba(255, 255, 255, .12);
+  --line2: rgba(255, 255, 255, .25); --hover: rgba(255, 255, 255, .07); --accent: #9d8fff;
+  --accent-2: #5ee0d0; --on-accent: #0d0a26; --need: #ffa3b3; --need-bg: rgba(255, 120, 150, .17);
+  --wait-bg: rgba(255, 255, 255, .09); --own: #a3d8ff; --own-bg: rgba(120, 200, 255, .15);
+  --link: #8be6d9; --merged: #5ee0d0; --closed: #4a4b63; --chart: #9d8fff;
+  --nav-on-bg: rgba(255, 255, 255, .12); --nav-on-ink: #ffffff; --toast-bg: #f6f6f8;
+  --toast-ink: #0d0d18; --scrim: rgba(6, 6, 20, .6); --new-bg: rgba(94, 224, 208, .07);
+  --shadow: 0 18px 50px -20px rgba(0, 0, 0, .7); --ground: #0b0b1e;
+}
+
+html[data-variant=tide][data-theme=light] {
+  --scheme: light; --bg: #eef0fb; --panel: rgba(255, 255, 255, .88); --field: rgba(255, 255, 255, .8);
+  --ink: #15151c; --ink2: #41424d; --ink3: #5e6070; --line: rgba(20, 20, 40, .1);
+  --line2: rgba(20, 20, 40, .24); --hover: rgba(20, 20, 40, .05); --accent: #5b46e8;
+  --accent-2: #0c8f81; --on-accent: #ffffff; --need: #c0264b; --need-bg: #fde3ea;
+  --wait-bg: rgba(20, 20, 40, .06); --own: #1c5a9a; --own-bg: #e1eefb; --link: #0a766b;
+  --merged: #0c8f81; --closed: #c2c4cf; --chart: #5b46e8; --nav-on-bg: rgba(20, 20, 40, .08);
+  --nav-on-ink: #15151c; --toast-bg: #15151c; --toast-ink: #ffffff; --scrim: rgba(23, 21, 58, .3);
+  --new-bg: rgba(12, 143, 129, .06); --shadow: 0 18px 50px -24px rgba(40, 30, 120, .4); --ground: #eef0fb;
+}
+
+[data-variant=tide] body { padding: 14px; gap: 14px; }
+[data-variant=tide] .side { border: 1px solid var(--line); border-radius: 26px; backdrop-filter: blur(24px) saturate(150%); box-shadow: var(--shadow); }
+[data-variant=tide] .brand { font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
+[data-variant=tide] #main { padding: 14px 18px 60px; }
+[data-variant=tide] .ph h1 { font-size: 44px; font-weight: 800; letter-spacing: -.03em; line-height: 1.05; margin: 0; }
+[data-variant=tide] .ph p { margin-top: 6px; }
+[data-variant=tide] h2 { font-size: 19px; font-weight: 700; letter-spacing: -.01em; }
+
+[data-variant=tide] .card, [data-variant=tide] .tile {
+  position: relative; border: 1px solid var(--line); border-radius: var(--r);
+  backdrop-filter: blur(20px) saturate(150%); box-shadow: var(--shadow);
+}
+[data-variant=tide] .card { padding: 20px 22px; }
+[data-variant=tide] .tiles { perspective: 900px; gap: 14px; }
+[data-variant=tide] .tile {
+  padding: 18px 20px; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform .25s var(--ease), box-shadow .25s var(--ease); overflow: hidden;
+}
+[data-variant=tide] .tile::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(220px circle at var(--mx, -600px) var(--my, -600px), rgba(255, 255, 255, .2), transparent 65%);
+}
+[data-variant=tide] .tile::before {
+  content: ""; position: absolute; left: 20px; top: 0; width: 44px; height: 4px;
+  border-radius: 0 0 4px 4px; background: linear-gradient(90deg, var(--accent), var(--accent-2));
+}
+[data-variant=tide] .t-l { font-weight: 600; }
+[data-variant=tide] .t-v { font-family: var(--font-display); font-size: 46px; font-weight: 800; letter-spacing: -.03em; color: var(--ink); }
+
+/* Action buttons are pills. A theme choice in Settings is a tile, not an action button, so it is
+ * excluded here and keeps the picker's own radius and padding (public/app.css). Tide's pill on a
+ * choice was the owner's report of 2026-12-13: it took the tile's padding away and bowed its
+ * sides in, and the swatch no longer fitted. */
+[data-variant=tide] button:not(.theme), [data-variant=tide] .btn { border-radius: 999px; padding: 0 16px; font-weight: 600; }
+[data-variant=tide] button:hover, [data-variant=tide] .btn:hover { background: var(--hover); transform: translateY(-1px); }
+[data-variant=tide] button.primary, [data-variant=tide] a.btn.primary {
+  background: linear-gradient(120deg, var(--accent), var(--accent-2)); border-color: transparent;
+  box-shadow: 0 8px 22px -10px var(--accent);
+}
+[data-variant=tide] button.primary:hover, [data-variant=tide] a.btn.primary:hover { transform: translateY(-1px) scale(1.03); background: linear-gradient(120deg, var(--accent), var(--accent-2)); }
+[data-variant=tide] #nav a { border-radius: 14px; }
+[data-variant=tide] #nav a:hover { background: var(--hover); color: var(--ink); transform: translateX(3px); }
+[data-variant=tide] #nav a span { background: linear-gradient(120deg, var(--accent), var(--accent-2)); }
+[data-variant=tide] #nav > .fx-ind { border-radius: 14px; box-shadow: inset 0 0 0 1px var(--line2); }
+[data-variant=tide] #nav > .fx-ind.go { transition: transform .45s var(--ease-pop), width .45s var(--ease-pop); }
+
+[data-variant=tide] .tabs { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 4px; gap: 2px; background: var(--panel); backdrop-filter: blur(14px); max-width: 100%; }
+[data-variant=tide] .tabs a { border: 0; margin: 0; border-radius: 999px; padding: 7px 16px; font-weight: 600; background: transparent; }
+[data-variant=tide] .fx-ind { height: var(--ih); border-radius: 999px; transform: translate(var(--ix), var(--iy)); background: var(--nav-on-bg); box-shadow: 0 4px 14px -6px rgba(0, 0, 0, .4), inset 0 0 0 1px var(--line2); }
+[data-variant=tide] .fx-ind.go { transition: transform .35s var(--ease-pop), width .35s var(--ease-pop); }
+
+[data-variant=tide] th { font-weight: 600; }
+[data-variant=tide] tbody tr:hover td { background: var(--hover); }
+[data-variant=tide] select, [data-variant=tide] input[type=text], [data-variant=tide] input[type=url],
+[data-variant=tide] input[type=number], [data-variant=tide] input[type=search] { border-radius: 999px; padding: 0 14px; }
+[data-variant=tide] textarea { border-radius: 16px; }
+
+/* Settings > Appearance: a tray of raised tiles, drawn with Tide's own tokens. The picker's own
+ * layout (public/app.css) decides the grid; this only gives it Tide's glass, radius and lift. */
+[data-variant=tide] .themes {
+  padding: 10px; gap: 12px; border: 1px solid var(--line); border-radius: var(--r);
+  background: var(--field);
+}
+[data-variant=tide] .themes button.theme {
+  border: 1px solid var(--line); border-radius: calc(var(--r) - 6px);
+  background: var(--panel); box-shadow: var(--shadow);
+}
+[data-variant=tide] .themes button.theme:hover { background: var(--panel); border-color: var(--line2); }
+[data-variant=tide] .themes button.theme[aria-pressed="true"] { border-color: var(--accent); outline-offset: 1px; }
+[data-variant=tide] .bar, [data-variant=tide] .bar-v { background: linear-gradient(180deg, var(--accent), var(--accent-2)); border-radius: 6px; }
+[data-variant=tide] .bar-v { border-radius: 6px 6px 0 0; }
+[data-variant=tide] .stackbar { height: 16px; border-radius: 999px; }
+[data-variant=tide] .chip { border-radius: 999px; }
+[data-variant=tide] #panel aside { border-radius: 26px 0 0 26px; backdrop-filter: blur(28px) saturate(150%); box-shadow: var(--shadow); }
+[data-variant=tide] #toast { border-radius: 999px; padding: 10px 18px; }
+[data-variant=tide] .pr b { color: var(--ink); text-decoration-color: var(--line2); }
+[data-variant=tide] .pr:hover b { color: var(--link); }
+[data-variant=tide] .ph { border-radius: 22px; backdrop-filter: blur(20px) saturate(150%); box-shadow: var(--shadow); }
+
+[data-variant=tide] #main.enter > * { animation: td-in .7s var(--ease-pop) both; animation-delay: calc(var(--i, 0) * 70ms); }
+@keyframes td-in { from { opacity: 0; transform: scale(.96) translateY(10px); filter: blur(8px); } }
+[data-variant=tide] #fx-load { height: 4px; top: 6px; left: 14px; right: 14px; }
+[data-variant=tide] #fx-load i { border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+[data-variant=tide] .fx-prog { border-radius: 999px; }
+[data-variant=tide] .fx-prog i { background: linear-gradient(90deg, var(--accent), var(--accent-2)); border-radius: 999px; }
+[data-variant=tide] .banner:not(.bad)::after { border-radius: 999px; height: 8px; }
+
+@media (max-width: 760px) {
+  [data-variant=tide] body { padding: 8px; gap: 8px; }
+  [data-variant=tide] .ph h1 { font-size: 32px; }
+  [data-variant=tide] .side { border-radius: 18px; }
+}
+
+/* ---- the project colours of the Reviews tab (FEAT-R, R1): see riso.css ---- */
+html[data-variant=tide][data-theme=dark] {
+  --project-1: #8fd0ff; --project-2: #5ee0d0; --project-3: #ffd38a; --project-4: #ff9ec4; --project-5: #9d8fff;
+  --m1: #a3d8ff; --m2: #f6f6f8; --m3: #5ee0d0; --m4: #f3d36b; --m5: #ff8fc0; --m6: #9d8fff;
+}
+html[data-variant=tide][data-theme=light] {
+  --project-1: #1c5a9a; --project-2: #0c8f81; --project-3: #a66a00; --project-4: #c0264b; --project-5: #5b46e8;
+  --m1: #1c5a9a; --m2: #15151c; --m3: #0c8f81; --m4: #a07c00; --m5: #c0306e; --m6: #5b46e8;
+}
+
+@media (max-width: 460px) {
+  /* FIX-PAGES FP-2 (B2): app.css hides the sliding marker at this width, so the current tab
+   * wears the marker's own look itself - the nav-on-bg pill, with nav-on-ink on it. */
+  [data-variant=tide] .tabs a[aria-current="page"] { background: var(--nav-on-bg); color: var(--nav-on-ink); }
+  [data-variant=tide] .tabs a[aria-current="page"] span { color: var(--nav-on-ink); }
+}
