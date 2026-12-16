@@ -1,0 +1,55 @@
+# Local development settings for OSSLedger. Copy to `.dev.vars` - that file is
+# gitignored (see .gitignore) and must never be committed.
+#
+# `.dev.vars` is read by `wrangler dev` only. Nothing here is a credential: this example
+# carries placeholder values, and the secrets are deliberately empty.
+#
+# The committed wrangler.toml says ENVIRONMENT = "production" on purpose: in development
+# the identity seam (src/session.ts) lets a caller name any GitHub id with a request
+# header, so a deployed Worker must never answer as "development".
+ENVIRONMENT=development
+
+# --- Identity in development -------------------------------------------------
+# The development seam. Leave BOTH empty and every request without a session is anonymous,
+# which is what makes the signed-out page and the real sign-in flow the normal path.
+# Set them to your own GitHub numeric id and login only to look around without an OAuth app;
+# every request is then that member, with no session at all. The headers
+# x-ossledger-dev-github-id and x-ossledger-dev-login do the same for a single request.
+DEV_USER_GITHUB_ID=
+DEV_USER_LOGIN=
+
+# --- Sign-in (M3) ------------------------------------------------------------
+# The encryption key for stored GitHub tokens: base64 of 32 random bytes. Generate one
+# with:  node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+# Keep it out of git. TOKEN_KEY_2, TOKEN_KEY_3... are older or newer keys: the highest
+# number is what new writes use, and old rows still open with the key they were written
+# with.
+TOKEN_KEY_1=
+
+# A GitHub OAuth app, for real sign-in. Asked for NO scopes. Leave both empty to use the
+# development seam instead.
+OAUTH_CLIENT_ID=
+OAUTH_CLIENT_SECRET=
+
+# This instance's own URL: the redirect URI's base, and where sign-in returns to. For
+# `npm run dev` that is http://localhost:8790.
+INSTANCE_URL=http://localhost:8790
+
+# The GitHub numeric id of the instance owner (tech-spec "Identity"). Empty is fine
+# locally; it is what the lessons approval queue checks in M6.
+OWNER_GITHUB_ID=
+
+# --- GitHub API --------------------------------------------------------------
+# GitHub REST base. Point it at http://127.0.0.1:<port> to run against a local fake
+# server (scripts/m2u_e2e.mjs does this).
+GITHUB_API_BASE=https://api.github.com
+
+# GitHub's web host, for the OAuth endpoints. The same fake server serves those when a
+# test run points it there.
+GITHUB_OAUTH_BASE=https://github.com
+
+# A no-scope GitHub token from the environment, for a real sync in development. In M3 a
+# member's own stored token takes precedence, and a deployed instance never uses this.
+# Leave empty to run entirely off the recorded fixtures. Never commit a value here; never
+# give it a scope.
+OSSLEDGER_TEST_GITHUB_TOKEN=

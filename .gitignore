@@ -1,0 +1,12 @@
+node_modules/
+.wrangler/
+.dev.vars
+dist/
+coverage/
+*.log
+.ruff_cache/
+docs/evidence/
+scripts/private-terms.txt
+.DS_Store
+__pycache__/
+.venv/

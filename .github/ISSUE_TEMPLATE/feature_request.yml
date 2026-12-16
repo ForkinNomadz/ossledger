@@ -1,0 +1,31 @@
+name: Feature request
+description: Suggest a change or a new capability
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What are you trying to do that the app does not do today?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you have in mind
+      description: A sketch, a workflow, an example. Rough is fine.
+  - type: textarea
+    id: constraints
+    attributes:
+      label: Constraints to keep in mind
+      description: |
+        Some rules are load-bearing: sign-in asks GitHub for no scopes, private repositories are
+        never read, every route has a server-side scope rule, and the interface stays inside its
+        asset budget. Does your idea touch any of them?
+  - type: checkboxes
+    id: docs
+    attributes:
+      label: Before opening
+      options:
+        - label: I checked `docs/decisions.md` and `docs/prd.md` for a related decision.
+          required: false

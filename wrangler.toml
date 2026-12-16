@@ -1,0 +1,56 @@
+name = "ossledger"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# `npm run dev` binds here. 8787 (wrangler's default) is taken by another local
+# service, and a dev port that collides makes readiness checks report a false
+# failure. Override with `wrangler dev --port N`.
+[dev]
+port = 8790
+
+# The Workers API is the only D1 writer; the SPA, the desktop plugin and MCP clients
+# reach the database through this Worker's handlers.
+
+[vars]
+# The committed default is the SAFE one: production. In development the dev identity
+# seam (src/member.ts) lets a caller name any GitHub id with a header, so a plain
+# `wrangler deploy` of this file must never ship a Worker that answers "development".
+# Local work switches it on explicitly - `.dev.vars` (gitignored, no secrets in
+# `.dev.vars.example`) or `npm run dev`, which passes --var ENVIRONMENT:development.
+# tests/node/m2-config.test.ts reads this file and fails if either line changes.
+ENVIRONMENT = "production"
+# Dev-only spike routes (CPU probe). Must stay "0" everywhere except `wrangler dev`.
+ENABLE_SPIKE_ROUTES = "0"
+
+# Workers Static Assets: the interface's stylesheets, client modules, shaders and fonts.
+# Asset requests are free and unlimited and never invoke the Worker, so they cost neither
+# CPU time nor the 100,000/day request budget (docs/evidence/M2u/preflight.txt). No
+# `run_worker_first`: "/" and /api/v1/* are not asset paths, so the Worker still answers
+# them, and nothing else reaches it.
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[observability]
+enabled = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ossledger"
+# Placeholder id for local work. The owner sets the real D1 database id when the
+# instance is deployed (M3 stop, owner-gated). A D1 database id is not a secret.
+database_id = "00000000-0000-0000-0000-000000000000"
+
+# Cron Triggers. The sync tick is live from M3: one member, one chunk, whoever has waited
+# longest (src/tick.ts). The nightly trigger (stale sweep, claim expiry, leaderboard) lands
+# with M4/M5, which is what the tech-spec's "two of five" counts.
+[triggers]
+# The sync tick, and the nightly run (02:00 UTC): the stale sweep, claim expiry and the
+# leaderboard snapshot. Two of the five allowed triggers, as the tech-spec counts.
+crons = ["*/10 * * * *", "0 2 * * *"]
+
+# Secrets the instance owner sets with `wrangler secret put`, never in this file:
+#   TOKEN_KEY_1            base64 of 32 random bytes; seals stored GitHub tokens
+#   OAUTH_CLIENT_SECRET    the OAuth app's client secret
+# Vars the owner sets here: OAUTH_CLIENT_ID, INSTANCE_URL, OWNER_GITHUB_ID.

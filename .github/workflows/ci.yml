@@ -1,0 +1,56 @@
+name: gate
+
+# Written in M0 and syntax-checked only: it does NOT run in M0, because nothing is
+# pushed. The first run happens at the owner's first push (decisions D19).
+on:
+  push:
+    branches:
+      - master
+      - main
+  pull_request:
+
+# Read-only on purpose. This workflow never publishes, tags or comments.
+permissions:
+  contents: read
+
+concurrency:
+  group: gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    name: G1 + G3 + G6
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+
+      - name: Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Install dev dependencies
+        run: npm ci
+
+      # ruff, pinned to the version the gate was written against, so the probe-lint test runs
+      # here instead of skipping (a skip with no allow-listed reason fails the gate).
+      - name: Python lint tool
+        run: python -m pip install ruff==0.16.9
+
+      - name: Apply the D1 schema locally
+        run: npx wrangler d1 execute ossledger --local --file schema.sql
+
+      - name: CI workflow contract (read-only permissions)
+        run: node scripts/ci_workflow_check.mjs
+
+      - name: Gate (G1 secret scan, G3 tests, G6 cross-reference)
+        run: bash scripts/gate.sh

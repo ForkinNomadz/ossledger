@@ -1,0 +1,38 @@
+name: Bug report
+description: Something is not working as it should
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Go to '...'
+        2. Click '...'
+        3. See ...
+  - type: input
+    id: where
+    attributes:
+      label: Where
+      description: Local development, or a deployed instance (which address)? Which theme and mode, and what screen width?
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Error messages, screenshots or a failing test. Do not paste tokens or secrets.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before opening
+      options:
+        - label: I ran `bash scripts/gate.sh` on the current `master` and it passed (or I have attached its failure).
+          required: false
+        - label: This is not a security problem (those go through SECURITY.md, privately).
+          required: true
