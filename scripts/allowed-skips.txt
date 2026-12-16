@@ -1,0 +1,12 @@
+# Reasons a test may be skipped without failing the gate (scripts/check_skips.mjs).
+# One reason per line, matched as a substring of the skip's reason. Add a line only for a skip
+# that cannot weaken a rule: the test must have another path that holds the same rule.
+#
+# The host-fixture comparison needs a Hermes Agent checkout to regenerate its fixture; without
+# one the committed fixture, written by the host's own code, is what the other tests read.
+no Hermes Agent checkout here
+#
+# The plugin-package check asks the real `hermes plugins validate` only where Hermes is installed
+# (this machine; not GitHub's test runner). The package rules in the same file (manifest name,
+# config schema, loadable files, the backend's mount) hold the same rule without it.
+the hermes command is not installed here

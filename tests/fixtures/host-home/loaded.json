@@ -1,0 +1,18 @@
+{
+  "produced_by": "hermes_cli.plugins_settings.fields.save_plugin_settings and hermes_cli.config.save_env_value wrote the files in this folder; this file is what hermes_cli.config.load_config_readonly and get_env_value read back (Hermes Agent 4652e5c7c532). The running host puts the .env value in the process environment, where agent.secret_scope.get_secret reads it.",
+  "config": {
+    "plugins": {
+      "entries": {
+        "ossledger": {
+          "settings": {
+            "platform_url": "https://ledger.example.org",
+            "pod_id": "pod_123"
+          }
+        }
+      }
+    }
+  },
+  "env": {
+    "OSSLEDGER_API_TOKEN": "fixture-token-0001"
+  }
+}
