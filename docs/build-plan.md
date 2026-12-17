@@ -2,7 +2,7 @@
 
 Built in phases. Each phase had its own acceptance tests, and the gate (`scripts/gate.sh`) had to
 pass before the next one started. Everything through M8 is built and tested. M9, Pod Sparks (D28),
-is specified and not started: OSSLedger's side is built here, the door and the router in the add-on's
+is a proposal and not started: OSSLedger's side is built here, the door and the router in the add-on's
 own repository.
 
 ## M0 — Preflight
@@ -71,7 +71,7 @@ is one worker session ending at the gate.
 
 | Lane | What | Depends on | Rounds |
 |---|---|---|---|
-| 0 | The contract: D28, the tech-spec section, the add-on's plan, threat model and test plan; owner sign-off and an independent re-review | — | 0-1 (written; review left) |
+| 0 | The contract: D28, the tech-spec section, the add-on's plan, threat model and test plan (`docs/pod-sparks/`); the owner's answers (recorded), a cross-review against another agent's findings, then the final version | — | 0-1 (written; cross-review next) |
 | A1 | Credits and standing: settings, merge marks, receipts, mentoring, owner of record, issue repeats, disputes and overrides, standing, tiers, the new balance sources | 0 | 3-4 |
 | A2 | Access and ledger: router and door tokens, tickets and keys, offers, heartbeat, revocations, usage, reconciliation, verified hours, retention, the hourly run and its budget | A1 | 3-4 |
 | A3 | Bookings, compute-priced tasks and grants, the operator page's routes, the agent tools | A2 | 2-3 |
@@ -83,7 +83,7 @@ is one worker session ending at the gate.
 | F | Privacy notice text, install guides, the pilot runbook, the test plan | 0 | 1-2 |
 | G | Pilot set-up and the real-machine test, then the month | A, C, D, E, F, H | 1-2 |
 
-**Sizing.** One worker: 21 to 30 rounds after lane 0's review. Two workers: this repository's worker
+**Sizing.** One worker: 21 to 30 rounds after lane 0's cross-review. Two workers: this repository's worker
 runs A1, A2, A3 then E (11 to 15 rounds; E0's mock-ups are drawn alongside by the designer) while the
 add-on's runs C, D, H and F (8 to 12), then both meet for G: about 12 to 17 rounds of wall time after
 lane 0. These replace the earlier "7-9 / 10-14" figures, which did not add up and left booking,

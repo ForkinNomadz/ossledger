@@ -117,7 +117,7 @@ is needed. It is MIT-licensed so the skills can travel on their own.
 
 It is an early draft and not benchmarked: no claim is made about how much it helps.
 
-## Pod Sparks (specified, not built yet)
+## Pod Sparks (proposal)
 
 Pod Sparks lets a pod share its members' idle Sparks. Access comes from the work you did for the pod
 in the last 30 days, never from spending credits: every member who shares gets a guaranteed share,
@@ -127,9 +127,12 @@ your machine to the host; OSSLedger only counts.
 It has two halves. OSSLedger keeps the rules and the record. The programs that run on members'
 machines, a door beside each host's model server and a router beside each member's agent, live in
 their own repository, as the owner decided when inference access was first planned: *"small repo
-that plugs in"* (11 Dec 2026, D25). The design was approved on 16 Dec 2026 (D28, in
-[docs/decisions.md](docs/decisions.md)); the full rules are in [docs/tech-spec.md](docs/tech-spec.md),
-"Pod Sparks (D28)", and the plan in [docs/build-plan.md](docs/build-plan.md), M9.
+that plugs in"* (11 Dec 2026, D25). The owner chose the design on 16 Dec 2026 and answered the
+review's open questions (D28, in [docs/decisions.md](docs/decisions.md)). It stays a proposal until a
+cross-review against another agent's findings, then the final version. The full rules are in
+[docs/tech-spec.md](docs/tech-spec.md), "Pod Sparks (D28)", the plan in
+[docs/build-plan.md](docs/build-plan.md), M9, and the add-on's plan, threat model and the review
+response in [docs/pod-sparks/](docs/pod-sparks/).
 
 ## Privacy and security
 

@@ -183,7 +183,11 @@ not clear enough or not well explained, too brief."* A1 (Explainer) signed off.
   emphasised, Good to know, Questions people ask); deep link, Previous / Next through all 15
   topics, "Go to <page> →"; every number still from `HOW_FACTS`.
 
-## D28 — Pod Sparks: the pod's Sparks, shared by merit tier (owner, 2026-12-16). Amends D24 and D25
+## D28 — Pod Sparks: the pod's Sparks, shared by merit tier (owner, 2026-12-16; PROPOSED until the cross-review). Amends D24 and D25
+**Status: proposal.** The owner's answers below are recorded. A cross-review against another
+agent's findings comes next, and the final version follows it; nothing in D28 is built before then.
+The review response and the add-on's plan, threat model and draft README are in `docs/pod-sparks/`.
+
 The owner chose Option 1, "Merit tiers", from the third proposal (after two rounds of member
 feedback and an independent review that returned CHANGES REQUIRED with three blocking findings).
 The owner's answers to the review's open decisions, in their words: *"1. per-pod setings we need to
@@ -200,7 +204,8 @@ what changed around them. The exact rules, numbers and tests are in `docs/tech-s
   tiers, the directory of hosts, the usage ledger, the access tickets, consents and blocks, bookings
   and compute grants, disputes and the pod's Sparks settings. The add-on keeps its own repository, as
   D25 says (owner, 2026-12-11: *"small repo that plugs in"*): the door on each host and the router on
-  each member's machine. The balances route stays as it is.
+  each member's machine. The add-on's repository is in the ForkinNomadz organisation under
+  AGPL-3.0-or-later (owner, 2026-12-17), following D17's direction. The balances route stays as it is.
 - **D25, "a low balance waits longer but is never locked out"** holds for every shared model: every
   offer serves every tier, with a guaranteed share for the lowest. It is replaced for one class of
   model only: **abliterated models are served to Core members only** (owner answer 4).
@@ -279,6 +284,10 @@ what changed around them. The exact rules, numbers and tests are in `docs/tech-s
   the pod layer gives a pod owner their pod's controls. No tier override, no action on oneself, and
   every action is logged where the pod's owner can see it. Corrections only add, or void with a reason.
 - **Governance.** Pod settings are the pod owner's, recorded and shown. There is no hosts' council.
+- **Confirmed by the owner on 2026-12-17:** abliterated models are included for Core only; the
+  interface's asset budget will be raised before the interface lane; the add-on repository's home
+  and licence as above; the next check is a cross-review against another agent's findings, not a
+  second independent review.
 - **The pilot.** One month: Loctus's 2 Sparks 07:00-14:00 UK, one only-when-idle host, at least one
   member with no Sparks, the notice and opt-outs first. It stops on any privacy incident, a dispute
   open longer than 7 days, or a host pulling out.

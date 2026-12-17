@@ -136,7 +136,7 @@ In one run, inside 50 D1 queries, including at 20 members across 3 pods:
   statement can show its working. The pod owner can view every entry (`credits?audit=1`); a member
   sees their own entries and the pod's totals.
 
-### Pod Sparks (D28: specified, not built yet)
+### Pod Sparks (D28: a proposal, not built)
 
 Members share the pod's idle Sparks, and access comes from recent work, never from spending.
 

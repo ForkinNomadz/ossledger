@@ -817,7 +817,8 @@ assert markup this round replaced.
 ## Pod Sparks (D28): OSSLedger's side
 
 Owner decision D28 (16 Dec 2026), Option 1 "Merit tiers", with the owner's answers to the review's
-open decisions quoted there. This section is the contract both halves build to: OSSLedger's side is
+open decisions quoted there. **Status: proposal**, final after a cross-review against another agent's
+findings; the review response, the add-on's plan and its threat model are in `docs/pod-sparks/`. This section is the contract both halves build to: OSSLedger's side is
 built in this repository; the door on each host and the router on each member's machine are built in
 the add-on's own repository (D25), which carries its own plan, threat model and tests and reads the
 rules below rather than restating them. Where a rule is enforced by the door or the router, this
@@ -1186,8 +1187,9 @@ left; the directory with windows in the viewer's own time; the notice and consen
 you; bookings and grants; for a host, their offers, door tokens, booking requests and served totals;
 marks, receipts and mentoring forms; disputes), the Credits tab's three new kinds in its statement and
 split, the pod owner's settings with the tier preview, and the operator page. Every number comes from
-the server, as CR-6 requires. **The asset budget must be raised by the owner before the interface
-lane**: the tree is at 703.8 of 704 KiB and these screens cannot fit inside it.
+the server, as CR-6 requires. **The asset budget must be raised before the interface lane**: the tree
+is at 703.8 of 704 KiB and these screens cannot fit inside it. The owner confirmed on 17 Dec 2026
+that it will be raised.
 
 ### Acceptance
 Node tests are `tests/node/ps-*.test.ts`; browser runs `scripts/ps_e2e.mjs`; planted defects
