@@ -8,6 +8,7 @@ Revision 2 (2026-12-10), after the pre-build review. Where this file and an olde
 - **Session**: cookie `__Host-session`, HttpOnly, Secure, SameSite=Lax, 30-day lifetime. The database holds only a SHA-256 hash of the session id. Every state-changing request must also carry an `Origin` header matching the instance.
 - **Personal API tokens** (for the desktop plugin, MCP and a member's agent): created in settings, shown once, stored hashed, revocable. Two permissions: `read` (default) and `write` (may record contributions and claim/release tasks). Sent as `Authorization: Bearer`. Token requests are answered with `Access-Control-Allow-Origin: *` and never with credentialed CORS; cookie requests get no cross-origin access.
 - **Instance owner**: the member whose GitHub numeric id equals the `OWNER_GITHUB_ID` deployment variable. Self-hosters set their own.
+- **Pod Sparks credentials (D28)**: a **router token** (prefix `ps_r_`, one member in one pod) and a **door token** (prefix `ps_d_`, one host in one pod), created in the pod's Sparks tab, shown once, stored hashed, revocable. They are accepted only on the four `/sparks/...` routes and refused everywhere else; a personal API token is refused on those four. Access tickets are signed with the Workers secret `SPARKS_SIGNING_KEY_<kid>` (Ed25519) and hosts see a pseudonym made with `SPARKS_PSEUDONYM_KEY`. See "Pod Sparks (D28)".
 - **Space roles**: `owner` (creator; may remove members, rotate the invite code, manage space repos, delete the space) and `member`.
 - **Upstream write credential** (D15): Workers secret `UPSTREAM_WRITE_TOKEN` plus variable `UPSTREAM_TARGETS` (allow-list mapping `bundle` and `app` to `owner/repo`). Recommended form: a fine-grained token or GitHub App installation limited to those repos with contents: write and pull requests: write only. Used solely by the `upstream-writer` module.
 
@@ -85,6 +86,35 @@ Revision 2 (2026-12-10), after the pre-build review. Where this file and an olde
 | PUT | /spaces/:id/channel | S | the pod owner only; the sealed webhook and the four switches | add or replace the pod's channel, toggle its kinds (FEAT-PDC, D26) |
 | POST | /spaces/:id/channel/test | S | the pod owner only | send one test post now to the stored webhook (FEAT-PDC, D26) |
 | DELETE | /spaces/:id/channel | S | the pod owner only | remove the channel and drop its queued posts (FEAT-PDC, D26) |
+| GET | /spaces/:id/sparks | S, T(read) | members only; the caller's own standing, consents, blocks, bookings and grants; offers and tiers of members who share; a member who does not share sees only their own page | the Pods page's Sparks tab (Pod Sparks, D28) |
+| GET/PUT | /spaces/:id/sparks/settings | S (GET also T(read)) | GET members only; PUT the pod owner only, every change recorded | the pod's Sparks settings (D28) |
+| PUT | /spaces/:id/sparks/consent | S | the caller's own notice acceptance and abliterated consent only | consent (D28) |
+| PUT | /spaces/:id/sparks/blocks | S | the caller's own blocks only, as a member or as a host | who the caller will not use, or will not serve (D28) |
+| GET | /spaces/:id/sparks/usage | S, T(read) | the caller's own usage by host and model; a host's own served totals by model and day, never per member | "who served me" and a host's totals (D28) |
+| GET/POST/DELETE | /spaces/:id/sparks/router-tokens | S | the caller's own router tokens; at most 3 live per member per pod | router tokens (D28) |
+| GET/POST/DELETE | /spaces/:id/sparks/door-tokens | S | a host's own door tokens | door tokens (D28) |
+| GET/POST | /spaces/:id/sparks/offers | S, T(read) for GET | GET members who share; POST a member who shares, for themselves only | list offers; publish an offer (D28) |
+| PUT/DELETE | /spaces/:id/sparks/offers/:offerId | S | the offer's host only | change or remove an offer (D28) |
+| POST | /spaces/:id/sparks/offers/:offerId/pause, /spaces/:id/sparks/offers/:offerId/resume | S | the offer's host, or the pod owner | pause or resume one offer (D28) |
+| POST | /spaces/:id/sparks/pause, /spaces/:id/sparks/resume | S | the pod owner only | pause or resume the whole pool (D28) |
+| PUT | /spaces/:id/sparks/repo-owner | S | the pod owner only; organisation-owned pod repositories only | set a repository's owner of record (D28) |
+| GET/POST | /spaces/:id/sparks/bookings | S, T(read) for GET, T(write) for POST | GET the caller's own bookings and, for a host, bookings on their offers; POST a member who shares, for themselves | list or request a whole-Spark booking (D28) |
+| POST | /spaces/:id/sparks/bookings/:bookingId/approve, /spaces/:id/sparks/bookings/:bookingId/decline | S | the booked offer's host only | answer a booking request (D28) |
+| POST | /spaces/:id/sparks/bookings/:bookingId/cancel | S, T(write) | the requester, or the offer's host, before it starts | cancel a booking (D28) |
+| POST | /spaces/:id/sparks/bookings/:bookingId/stop | S | the offer's host only, while it runs | emergency stop (D28) |
+| PUT | /spaces/:id/tasks/compute | S | a host in the pod with an offer, before the task is claimed | put Spark hours behind a pod task, or take them off (D28) |
+| PUT | /spaces/:id/credits/marks | S | the repository's owner or owner of record (first mark), or a sharing member who is neither the author nor the first marker (second mark) | mark an unpriced merged pull request (D28) |
+| POST | /spaces/:id/credits/receipts | S, T(write) | a member who shares, never the author, on a pod pull request whose entry has points of 1 or more | attach a reproduction receipt (D28) |
+| POST | /spaces/:id/credits/mentoring | S, T(write) | the mentor, naming another sharing member | log a mentoring session (D28) |
+| POST | /spaces/:id/credits/mentoring/:sessionId/confirm | S | the session's mentee only, within 7 days | confirm a mentoring session (D28) |
+| GET/POST | /spaces/:id/credits/disputes | S (POST also T(write)) | GET the caller's own disputes and those they resolve; POST a member about an item that credits them or that they gave, or the pod owner about any item | open and list disputes (D28) |
+| POST | /spaces/:id/credits/disputes/:disputeId/resolve | S | the dispute's resolver only, never a party | keep, re-mark or void (D28) |
+| GET | /operator | S | the instance owner (instance layer) and each pod's owner (that pod's layer) | the operator page (D28) |
+| POST | /operator/pods/:id/suspend, /operator/pods/:id/unsuspend | S | the instance owner only; a reason is required | suspend or restore a pod (D28) |
+| POST | /sparks/tickets | router token | the token's own member in the token's own pod | directory and access tickets (D28) |
+| POST | /sparks/usage | router or door token | the token's own member, or the token's own host's offers | batched usage reports, counts only (D28) |
+| POST | /sparks/door/heartbeat | door token | the token's own host's offers | liveness, and the pause, revocation, key and booking state back (D28) |
+| GET | /sparks/keys | none | public keys only; no per-member field | ticket verification keys (D28) |
 
 Any id that exists but is outside the caller's scope answers 404, not 403, so ids cannot be probed.
 
@@ -280,6 +310,7 @@ Keys and uniqueness are part of the spec; `schema.sql` must carry them.
 - `pod_channels(space_id PK, webhook_ciphertext, webhook_iv, key_id, post_rotation, post_review_asked, post_review_done, post_weekly, broken, broken_at NULL, updated_at)` (FEAT-PDC, D26) — one pod's Discord channel: the webhook sealed with `TOKEN_KEY` and the pod's id as additional data, the four switches (all on by default), and whether Discord has said the webhook is gone (`broken`, set on a 401/404; no further posts until the owner sets it up again)
 - `pod_channel_posts(id PK, space_id, kind CHECK(rotation|review_asked|review_done|weekly), dedup_key UNIQUE, body, created_at, delivery_status CHECK(queued|sent|failed|stale), attempts, delivered_at NULL, delivery_error NULL, not_before NULL)` (FEAT-PDC, D26) — one queued or delivered post. Events write the row with `INSERT OR IGNORE ... SELECT ... WHERE` the pod has a channel, that kind is on and the channel is not broken; the ten-minute tick delivers it oldest first, at most two a tick. `not_before` holds a 429's `Retry-After`; `delivery_error` is a fixed code, never the webhook
 - `mcp_calls(id PK, token_id FK api_tokens(id), user_id FK users(id), tool, space_id NULL, outcome CHECK(ok|refused|error), at)` (FEAT-MCP2, D18a) — one row per write tool call made through `/mcp`, so the member can see what their agent did and answers for the result (D23). Read calls are not logged. Both foreign keys mean deleting the account removes its rows at once; revoking a token keeps its log for 30 days and the nightly drops it then. `space_id` is plain text (null when the call never reached a pod) so deleting a pod does not erase the record
+- **Pod Sparks (D28)** adds new tables only, listed with their keys in "Pod Sparks (D28)", "Data model" below. No existing table's definition changes.
 
 ## Sync
 - **Whose connection refreshes a pod's open issues** (owner decision, 2026-12-12). The issue
@@ -296,7 +327,7 @@ Keys and uniqueness are part of the spec; `schema.sql` must carry them.
   whose token was used. `pod_issue_sync` records which member's connection did each refresh, and
   the Repos view tells pod members "refreshed with <login>'s connection". A member's token is
   never used for a pod they are not in, and never after they leave it or disconnect.
-- **Chunked and resumable.** One Cron Trigger (`sync-tick`, every 10 minutes) picks the member with the oldest cursor and does one chunk. A second trigger (`nightly`, 02:00 UTC) runs the stale sweep, claim expiry and leaderboard snapshot. Two of the five allowed triggers are used.
+- **Chunked and resumable.** One Cron Trigger (`sync-tick`, every 10 minutes) picks the member with the oldest cursor and does one chunk. A second trigger (`nightly`, 02:00 UTC) runs the stale sweep, claim expiry and leaderboard snapshot. A third (`sparks-hourly`, five past every hour) runs Pod Sparks' own work and nothing else (D28, "Budgets"). Three of the five allowed triggers are used.
 - **Discover**: GitHub search `author:<login> type:pr`, 100 per page, one call per page. New PRs are inserted `confirmed=1` only when the author id matches.
 - **Detail**: for each open PR, and once for each newly finished PR, one **GraphQL** call for the timeline (review, commit, comment, close/merge/reopen/force-push/ready-for-review events) plus the PR-level facts the dashboard needs (draft, mergeable state, review decision, current `nameWithOwner`). Measured against five real PRs: 6,038 bytes and ~0.006 ms per page against REST's 95,081 bytes and ~0.034 ms for the same stored rows. A finished PR gets `final_synced_at` and is not fetched again unless discovery shows it changed. A timeline longer than 100 items pages on the GraphQL `endCursor`, and the cursor survives a run boundary.
 - **Authored issues** (follow-up, owner decision on AUD-13: authored public issues count toward contribution). One search per member per sync pass: `author:<login> type:issue is:public`, newest first, one page of 100, read after discovery has seen the whole account. A *pass* is one completed detail pass, so the search runs once for each pass and a quiet tick costs one D1 read and no GitHub call. **It adds one GitHub call per pass, inside the tick's 10**, plus the one call a repository the ledger has not seen already costs when it is first resolved; it adds no other call. A member with more than 100 authored public issues has the newest 100 counted, and the cursor says so. Each issue is stored in `issues_authored` with its `created_at`, only when GitHub's author id is the member's and only when the result is an issue (a pull request in the answer is dropped). The step runs before the detail phase (which spends whatever room is left) and yields when fewer than two GitHub calls or six queries remain, so it can wait a tick but never takes the pull-request work's last call. A failed search is raised after the detail phase has had its turn, and the pass marker moves only after the rows are written, so the next tick retries it.
@@ -339,7 +370,7 @@ What binds is the **GitHub call budget**, not CPU and not D1: the detail phase i
 **The two upgrade triggers (D9).** Move to the $5/month Workers plan when **either** of these is true:
 
 1. **The sync cannot keep up**: the oldest sync cursor is more than 24 hours old on three consecutive days. The dashboard and the nightly run's own record show this; it is what an undersized call budget looks like from outside.
-2. **A free ceiling is near**: daily requests pass 70,000 (70% of 100,000), or the database passes 400 MB (80% of 500).
+2. **A free ceiling is near**: daily requests pass 70,000 (70% of 100,000), D1 rows written pass 70,000 in a day (70% of 100,000; added with Pod Sparks, D28, whose usage reports are the largest new writer), or the database passes 400 MB (80% of 500).
 
 **Conflict counts are read live, never quoted.** The number of open PRs GitHub reports as conflicting changes by the hour, so no document states one. A deploy runbook that needs it reads it at deploy time: `SELECT COUNT(*) FROM pull_requests WHERE state = 'open' AND mergeable_state = 'dirty'` against the instance's own database, and compares it with GitHub's own view if it needs to be sure.
 
@@ -366,7 +397,7 @@ Discord delivery: only if opted in. The webhook URL is accepted only if it start
 
 ## Lifecycle
 - **Disconnect** deletes the stored GitHub token; data stays, sync stops.
-- **Delete account** removes every row holding the member's `user_id`, their sessions and tokens, their claims, and their entries in current and past leaderboard snapshots. Spaces they own pass to the longest-standing member, or are deleted if empty.
+- **Delete account** removes every row holding the member's `user_id`, their sessions and tokens, their claims, and their entries in current and past leaderboard snapshots. Spaces they own pass to the longest-standing member, or are deleted if empty. Pod Sparks rows are in the same single list (D28, "Deletion").
 - **Invite codes**: 128 bits of randomness, no expiry, replaced by rotate.
 - **Claims**: `claimed` → `pr_opened` when the sync finds a PR by the claimant in that repo that references the issue (`#n` in the PR body) → follows the PR to `changes_requested` / `merged`. `dropped` on release, on PR closed unmerged, or automatically at 14 days with no PR.
 
@@ -383,6 +414,8 @@ The plugin is one package, `desktop/` in this repository (a catalogue entry name
 `GET /api/v1/spaces/:id/balances` is this repository's whole part of the inference add-on (D25): a read-only list of a pod's balances for a service that orders a queue. It needs a `read` personal token or a session and a seat in the pod; it answers a login and a number per member, with a `generated_at` the add-on orders by when two balances tie, and nothing else: no entries, no pull requests, no titles.
 
 **Members who do not share are not in the answer** (owner decision, 2026-12-13; D22 read strictly). A member who has not opted in to sharing with the pod, and a member who has left it, has no row on this route, as on every other shared surface: not by login, not as a count. The add-on therefore cannot order that member's turns until they opt in, and it must read a member's absence as *not eligible*, never as a zero balance: a zero is a statement about a person who shares and has earned nothing. Their credit entries stay in the ledger and come back to this route the moment they opt in; opting out is a view, not a delete.
+
+**Pod Sparks (D28) does not change this route.** Access to the pool is decided by standing and tier, which OSSLedger works out itself and carries in a signed ticket ("Pod Sparks (D28)"); the add-on never orders by balance. The balance this route answers now includes every earning source D28 adds (merge marks, reproduction checks, mentoring, hosting) and still no multiplier and no weekly or pair cap: those apply to standing only.
 
 ## Fix-round amendments (audit of 2026-12-13)
 What the fix round changed in behaviour, in the places the sections above did not yet say it. Each line names the finding it comes from.
@@ -781,6 +814,412 @@ is 664 KiB) and is not raised this round. Every existing row of this file still 
 `public/app/pages/how-reader.js` (if split out), and existing tests/browser runs only where they
 assert markup this round replaced.
 
+## Pod Sparks (D28): OSSLedger's side
+
+Owner decision D28 (16 Dec 2026), Option 1 "Merit tiers", with the owner's answers to the review's
+open decisions quoted there. This section is the contract both halves build to: OSSLedger's side is
+built in this repository; the door on each host and the router on each member's machine are built in
+the add-on's own repository (D25), which carries its own plan, threat model and tests and reads the
+rules below rather than restating them. Where a rule is enforced by the door or the router, this
+section says what the door or router must do; the add-on's tests prove it.
+
+**Database rule (binding, as CR-20).** Pod Sparks adds new tables only. No `ALTER TABLE`, no change to
+an existing table's definition, and `schema.sql` still applies twice to a database holding the
+previous schema and its rows without losing a row.
+
+### Words used here
+- **Sharing member**: a member who shares with the pod (D22). Only sharing members use, host, earn the
+  new credits, or appear on any Pod Sparks surface; a member who does not share appears nowhere.
+- **Host**: a sharing member with at least one offer. **Offer**: one host's published terms for some of
+  their Sparks. **Door**: the add-on's program beside the host's model server. **Router**: the add-on's
+  program on a member's machine that their agent talks to.
+- **Ticket**: a short-lived signed statement, made by OSSLedger, of what one member may do at one offer.
+- **Standing**: what a member earned in the pod in the last 30 days, after the caps below. **Tier**:
+  Floor, Active or Core, from standing. **Balance**: everything a member ever earned in the pod (D24),
+  with no multiplier and no weekly or pair cap.
+- **Verified hour**: defined under "Usage reports and verified hours".
+
+### Switching it on, and the pod's settings
+Pod Sparks is off in every pod until the pod's owner switches it on. `started_at` is the first moment
+it was switched on and never moves; merge marks, the issue-repeat rule and the owner-of-record rule
+apply only to pull requests merged at or after it, so no earlier entry changes. Switching it off stops
+tickets and new offers; nothing already earned is touched.
+
+| Setting | Default | Allowed | Effect |
+|---|---|---|---|
+| `enabled` | off | on, off | as above |
+| `active_threshold` | 10 | 1-200 | standing needed for Active |
+| `core_threshold` | 30 | `active_threshold` + 1 to 300 | standing needed for Core (and half of it from contribution) |
+| `weekly_cap` | 15 | 15-60 | contribution counted per ISO week towards standing; never below 15, the largest single contribution (band 10 with a receipt) |
+| `cadence` | daily | daily, weekly | when tiers are worked out (weekly means Mondays) |
+| `grace_days` | 7 | 0-14 | a member keeps the highest tier they held in this many days |
+
+Only the pod's owner changes them, in a session. Every change writes a row with who, when, the
+setting, the old value and the new one, and the Sparks tab shows that history to sharing members. A
+change takes effect at the next tier run; with grace above 0 nobody drops a tier because of a change
+until the grace period has passed. The settings form shows, before saving, how many sharing members
+would be in each tier under the proposed values, worked out on request and not stored, so the owner
+can set thresholds from the pod's real numbers.
+
+### Earning: sources, values and evidence
+
+| Source | Value | Evidence record | In the balance | In standing | Counterparty (pair cap) |
+|---|---|---|---|---|---|
+| Task or rotation turn (D24, unchanged) | points minus review rounds, floor 0 | `credit_entries`, GitHub | yes | yes | none |
+| Merge mark (new) | the band minus review rounds, floor 0 | `credit_marks`, `credit_entries`, GitHub | yes | yes | none |
+| Receipt bonus (new) | half the entry's earned points, rounded down | `credit_receipts` | no | yes | the checker |
+| Pod review (FEAT-2, unchanged) | 3 | `pod_review_requests` | yes | yes, except a review of a pod pull request whose entry has points 0 | the requester |
+| Reproduction check (new) | 1 | `credit_receipts` | yes | yes | the pull request's author |
+| Mentoring (new) | 1 per confirmed session | `credit_mentoring` | yes | yes, at most a third of contribution | the mentee |
+| Hosting (new) | 1 per 10 verified hours, at most 5 per ISO week | `sparks_hosting_hours` | yes | yes, as hosting | none |
+
+**Merge marks.** A pull request merged into a pod repository at or after `started_at`, with no task
+points (it would otherwise be `no_points`), may be marked 0-10 on the bands (0 nothing; 1 small; 2-3
+standard; 4-6 substantial; 7-10 major) by the repository's owner, or by its owner of record when an
+organisation owns it, within 14 days of the merge reaching the ledger. The marker is never the author.
+A band of 7 or more needs a second mark by a sharing member who is neither the author nor the first
+marker; until it has one it counts as nothing anywhere, and the final band is the lower of the two. A
+final mark is written into the entry by the next credits recompute and is changed after that only by a
+dispute.
+
+**Owner of record.** For a pod repository whose owner is an organisation (its owner name is no member's
+login), the owner of record is the member who added it to the pod unless the pod's owner names another
+sharing member. From `started_at`, work by the owner of record in that repository is `own_repo`. The
+rotation keeps its own wider rule (owner, members and collaborators are never offered a turn), because
+a rotation turn is about who can push, and a credit is about whose repository it is.
+
+**Issue repeats.** From `started_at`, a second merged pull request that closes the same issue as an
+earlier credited one earns nothing, with the reason `issue_repeat`. "Closes" means the issue its claim
+names, else an issue named after a closing keyword (`fixes`, `closes` or `resolves`, any case, followed
+by `#n`) in its description. A bare `#n` mention does not make a repeat. How a task's points are found
+(D24) is unchanged.
+
+**Reproduction receipts.** A sharing member who is not the author attaches a receipt to a merged pod
+pull request whose entry has points of 1 or more: what they ran (at most 2,000 characters), the commit
+they checked (the merge commit when the ledger knows it), the result (pass or fail, at most 2,000
+characters) and optionally an `https://` link. The first receipt on a pull request is the one that
+counts; later ones are listed and do not count. A receipt earns the checker 1 point whatever its
+result, because an honest failing check is work; only a passing one gives the author the bonus. The
+model the author used does not matter. A receipt can be disputed for 7 days.
+
+**Mentoring.** The mentor logs a session with another sharing member: the date (in the last 7 days, not
+in the future), 30 to 240 minutes, a topic of at most 200 characters and an optional link. The mentee
+confirms it in a session within 7 days; an unconfirmed session lapses and is listed, never counted.
+
+### Standing and tiers
+For member `m` in pod `p`, at a tier run at time `t`, over the window [`t` - 30 days, `t`):
+1. **Items.** Every standing item from the table above whose evidence date is in the window: a merged
+   pull request's `merged_at`; a review's `done_at`; a receipt's `created_at`; a mentoring session's
+   confirmation time; a verified hour's start. A receipt bonus takes its pull request's date, so it
+   lands in the same week as the work. A review of a pod pull request whose entry has points 0 is
+   worth 0. Overrides from disputes apply first.
+2. **Pair cap.** In order of (date, id), items that have a counterparty count until the running total
+   from that one counterparty reaches 9; the rest of an item past 9 is dropped.
+3. **Mentoring limit.** Mentoring counts at most half of the member's other contribution after step 2,
+   rounded down (a third of contribution in all); the excess is removed from the latest sessions first.
+4. **Weekly cap.** What remains of the contribution items is grouped by ISO week of its date, and each
+   week counts at most `weekly_cap`. Contribution `C` is the sum.
+5. **Hosting.** For each ISO week, the member's verified hours inside the window, an hour weighing 2 when
+   it served an abliterated model, give `min(5, floor(hours / 10))`. Hosting `H` is the sum.
+6. **Tier.** Standing `T = C + H`. Core when `T >= core_threshold` and `C >= ceil(core_threshold / 2)`;
+   else Active when `T >= active_threshold`; else Floor.
+7. **Snapshots.** On each cadence day (every day, or Mondays), the hourly run's first pass after 00:00
+   UTC writes one snapshot per sharing member with `C`, `H`, `T`, the raw tier and the settings revision.
+8. **Effective tier.** The highest raw tier among the member's snapshots in the last `grace_days` days
+   and today. A member with no snapshot yet is Floor.
+
+Worked examples at the defaults, each pinned by a test (`tests/node/ps-standing.test.ts`):
+
+| Member | In the window | `C` | `H` | Tier |
+|---|---|---|---|---|
+| Mei (no Sparks) | a 4-point task with a passing receipt from Gottz (4 + 2, week 1); two pod reviews for Jonas and one confirmed mentoring session with him (3 + 3 + 1, week 2) | 13 | 0 | Active |
+| Loctus (host) | a 6-point task; 2 Sparks lent 7 hours a day, verified every hour (49 hours a week gives 4 a week, four full weeks and a part week of 14 hours) | 6 | 17 | Active: hosting alone never reaches Core, because `C` is under 15 |
+| Sahil | a band-10 task with a receipt (10 + 5 = 15, week 1, exactly the cap); an 8-point task with one round (7) and a review (3) in week 2; a 6-point task in week 3; an only-when-idle Spark verified 20 hours a week | 31 | 8 | Core |
+| Jonas (grinding) | twenty band-0 pull requests; six reviews for Mei in one week | 9 | 0 | Floor: the band-0 work earns nothing and the six reviews (18) stop at Mei's pair cap of 9 |
+
+### Hosts and offers
+An offer belongs to one host in one pod and carries: a label; `mode` (`window` or `idle`); for a window
+offer, its windows as local times with days of the week and an IANA time zone (a window may cross
+midnight; a clock change moves nothing); the Sparks it covers (1-16), each with its own door's address
+(one door per Spark machine), which must be a private-network address (a Tailscale `100.64.0.0/10`
+address or a `*.ts.net` name; anything else is refused, so a router is never pointed at the internet);
+the models, each with a name, family, licence (required; an unknown licence is refused) and whether it
+is abliterated; the most shared requests each door takes at once (1-64); which booking kinds it accepts
+(`batch`, `swap`, `finetune`) and the most of its window time that may be booked in an ISO week (0-50%,
+default 25%); and the most grant hours it may have outstanding (default 16). An offer is **live** when
+it is not paused or removed, the pool is not paused, the pod is not suspended, at least one of its
+doors has beaten in the last 5 minutes, and (for `window`) now is inside a window or (for `idle`) that
+door last reported that its machine is idle. A machine's owner
+always comes first in both modes: the door stops admitting shared requests when its owner's own work
+appears (the add-on defines how it sees that), which is why a window offer can still be not accepting.
+
+Blocks go both ways: a member may block hosts they do not want to use, and a host may block members
+they will not serve. A blocked pair never sees each other in the directory and no ticket is made
+between them; neither is told the other blocked them.
+
+### Access: router tokens, door tokens and tickets
+- **Router token** (`ps_r_`): one member in one pod, up to 3 live. It may ask for tickets, report usage
+  and nothing else.
+- **Door token** (`ps_d_`): one host in one pod. It may beat for that host's offers, report usage and
+  nothing else. **No route that accepts a router token or a door token writes a credit**: hosting credit
+  is written only by the hourly run, from both sides' reports.
+- **`last_used_at`** on personal, router and door tokens is written at most once an hour per token, so a
+  machine credential costs no write on most calls (this changes `src/tokens.ts` for personal tokens too).
+
+`POST /sparks/tickets` (router token) answers with the member's effective tier, the current notice
+version and, for every live offer that serves the member (not blocked either way): the offer id, the
+host's login (members see who serves them), each Spark's door address, the models (abliterated ones only when
+the ticket allows them), the windows, and a ticket for that offer. It refuses with a plain reason when
+Pod Sparks is off, the pod is suspended, the pool is paused, the member does not share, or the member
+has not accepted the current notice. It writes nothing but the throttled `last_used_at`.
+
+A ticket is a compact JWS signed with Ed25519 (`alg` `EdDSA`, `kid` in the header). Its claims:
+
+| Claim | Meaning |
+|---|---|
+| `iss` | the instance URL |
+| `aud` | the offer id |
+| `pod` | the pod id |
+| `sub` | the member's pseudonym for this host: the first 22 characters of base64url(HMAC-SHA-256(`SPARKS_PSEUDONYM_KEY`, pod id + "\|" + host id + "\|" + member id)). Two hosts cannot match their pseudonyms for the same member, and no host sees a login |
+| `tier` | `floor`, `active` or `core` |
+| `cc` | concurrent requests allowed: Core 3, Active 2, Floor 1 |
+| `use` | the member's recent-use decile (0-9) among sharing members over the last 7 days |
+| `abl` | true only for a Core member with current abliterated consent |
+| `bk` | a booking id, only during that booking, for its booker |
+| `iat`, `exp` | issued and expiry; `exp` is at most 15 minutes after `iat`, and never after a booking's end |
+| `jti` | 128 random bits |
+
+The signing key is the Workers secret `SPARKS_SIGNING_KEY_<kid>`; the newest key signs, and a retired
+key's public half stays published for 24 hours. `GET /sparks/keys` returns the public keys and nothing
+else, and every heartbeat answer carries them too.
+
+**What the door must do with a ticket** (proved in the add-on): verify the signature against a
+published key, `aud` equal to its own offer, `pod`, `exp` in the future and `iat` not in the future (a
+minute of clock skew), and refuse a `jti` it has seen inside its lifetime. Then:
+- **Order.** Weighted round robin over the tiers that have someone waiting, Core 4, Active 2, Floor 1;
+  inside a tier, the lowest `use` first, then the earliest arrival. Whenever Floor requests are waiting,
+  Floor receives at least 1 of every 7 slots granted. Nothing is reserved idle.
+- **Concurrency.** A member's requests in flight at one door never exceed `cc`; a door's in flight never
+  exceed the offer's per-door maximum.
+- **Abliterated models** only for `abl`, and only when the door's own prompt log for them is configured.
+
+### Leaving, revocation and pausing
+Leaving a pod, being removed, stopping sharing, a block, a paused pool or offer and a suspended pod all
+stop new tickets at once. For tickets already issued, the hourly run is not involved: the heartbeat
+answer lists the pseudonyms the door must refuse from now (for that host only) and the pause state, so
+a door that has beaten since refuses at once and every ticket has expired within 15 minutes regardless.
+A member who leaves also loses their open bookings (cancelled) and grants (void, with the reason
+shown); their ledger entries stay, as for every other leaver (AUD-01). A host who leaves has their
+offers removed and the grants they funded voided.
+
+### Usage reports and verified hours
+Routers and doors report every 10 minutes and when they stop: `POST /sparks/usage` with a `batch_id`
+and rows of `{hour, offer_id, model, attempts, requests_ok, tokens_in, tokens_out, abliterated,
+digest, probes_ok, probe_digest}`; a door's rows add the member's pseudonym, a router's are its own
+member's. `digest` is the sum modulo 2^64 of the first 8 bytes of SHA-256(request id + "\|" + attempt)
+over the row's requests (and `probe_digest` the same over probe ids), so both sides' digests add up the
+same however the requests were batched. **Any field not in this list is refused with 400 and nothing
+is stored**: there is no field a prompt, a message or an answer can travel in. Rows for an hour more than
+48 hours old or in the future are refused. A `batch_id` seen in the last 48 hours changes nothing.
+
+A failed-over request is reported by the router once per attempt, each under the host that attempt went
+to, so two hosts serving the same request id are two rows and never merged.
+
+**Reconciliation** (hourly run, for hours that ended at least 20 minutes ago, and again whenever late rows
+arrive inside 48 hours). For each hour, offer, member and model: **matched** when both sides reported and
+their digests agree. Recent use counts the lower of the two sides' tokens when both reported, otherwise
+the one side (an abliterated model counting double). A mismatch is recorded and shown to the host and
+the member as a count; it earns no hosting credit.
+
+**A verified hour** is a clock hour in which one of the host's offers had heartbeats covering at least 45
+minutes, and at least one matched row (served requests or probes) with a sharing member other than the
+host. It is counted once per host, not per Spark, and weighs 2 when a matched request in it was to an
+abliterated model. Routers probe one random live offer every 15 minutes while they run, through the
+door's ticketed probe, so a host is verified by being up for other members, not only by being busy.
+Verified hours are written to `sparks_hosting_hours` with no member reference, so deleting a member never
+lowers a host's credit. A week's hosting points enter the balance when the ISO week ends, and standing
+reads the hours directly.
+
+**Retention.** Hourly usage rows are kept 30 days, then folded into monthly totals kept 12 months.
+Hosting hours are ledger evidence and are kept like credit entries. Batch ids are kept 48 hours.
+
+### Bookings and compute-priced tasks
+- **A booking** names an offer, a kind the offer accepts (`batch`: exclusive inference on one of its
+  models; `swap`: exclusive inference on another model the host has listed for swaps; `finetune`: the
+  host's own recipe, run as the add-on defines), the model, 1 or 2 Sparks, and a start and end: at most 8
+  hours, starting at least 30 minutes ahead, inside the offer's windows (an `idle` offer's host names the
+  time when approving). One future booking per member per offer; no overlap on the same Sparks; the
+  offer's booked time in an ISO week stays within its booked share.
+- **Approval.** The host approves or declines in a session. A request still unanswered 2 hours before its
+  start lapses. A booking paid with that host's own grant is approved when requested if the limits allow,
+  because the grant was the host's approval.
+- **Running.** Heartbeat answers carry the next 24 hours of approved bookings. At the start the door stops
+  admitting shared requests on the booked Sparks, lets those in flight finish (at most 120 seconds) and
+  serves only tickets carrying that booking's `bk`; the tickets route issues them to the booker for the
+  booking's span. A booking's hours count as verified hours like any other when both sides report them.
+- **Stopping.** The host may stop a running booking at any time (the owner comes first): it ends as
+  `stopped` with the reason, the unused minutes go back to the grant that paid for it, and the booking's
+  hours earn no hosting credit. Stops are counted on the host's offer for the pod to see. Cancelling
+  before the start, by either side, leaves a grant untouched.
+- **Compute-priced tasks.** A host with an offer in the pod may put 1 to 8 Spark hours on that offer behind
+  a pod task before the task is claimed, and change or remove them until then; the claim freezes them, as
+  it freezes points. A host's attached hours plus their outstanding grants stay within the offer's grant
+  limit. When the claim's pull request earns more than 0, the hourly run issues one grant to the
+  contributor: that host, that offer, the hours, valid 60 days. An entry that earned 0 issues nothing. A
+  grant is spent only by booking that host's offer; it is never credits, never transferable, and void if
+  either party leaves the pod or the offer is removed.
+
+### Consent, the notice and what stays private
+Members accept a versioned notice in a session before their first ticket, and again whenever its version
+changes. At the least it says: the host can read your prompts and the answers and can alter the
+answers; a retried request may reach a second host; hosts see a pseudonym, not your login, but in a
+small pod may guess; OSSLedger stores counts, never content; an abliterated model's host keeps a prompt
+log on their own machine for at most 30 days, only with your separate consent; tools are stripped for
+hosts you have not marked trusted in your router; how to block a host; how to stop. Abliterated consent
+is its own switch, in a session, and withdrawing it takes effect on the next ticket.
+
+What OSSLedger shows: a member sees their own usage by host and model; a host sees their own served
+totals by model and day, never per member; the pod's owner sees totals only; nobody sees another
+member's usage. The router's own log of who served what stays on the member's machine.
+
+### Disputes
+A member may dispute an item that credits them or that they gave (a mark, a receipt, a mentoring
+session, a review, an entry); the pod's owner may dispute any item; within 7 days of the item's evidence
+date or of its entry appearing, whichever is later. The parties are the opener, the member credited and
+the member who gave it. The resolver is the pod's owner, or, when the owner is a party, the
+longest-standing sharing member who is not; when there is nobody, the dispute is flagged to the pod's
+owner and counts as a stop for the pilot. The resolver keeps, re-marks or voids, always with a reason.
+A re-mark or void is written as an override that the credits recompute and the standing read apply
+first; this is D28's one exception to "a recompute never lowers an entry". A dispute open for more than 7
+days is shown as overdue.
+
+### The operator page
+One page for the instance owner and for pod owners, each seeing their own layer:
+- **Instance layer** (the instance owner): counts of members, pods, sharing members and live offers;
+  the last sync, nightly and hourly runs with their budgets and failures; the lessons queue count;
+  suspended pods; and the pod list (name, owner, member count, Pod Sparks on or off). Never a member's
+  figures in a pod the viewer is not in. The one new action is suspending a pod, with a reason, for
+  abuse: no tickets, no nightly offers or channel posts, no Sparks work, a banner with the reason for its
+  members; the credits recompute still runs. Restoring it is the same route.
+- **Pod layer** (each pod the viewer owns): the Sparks settings and their history, offers with
+  heartbeat and probe state, the pool pause, disputes to resolve and overdue ones, the tier of each
+  sharing member, usage totals by model and day, and errors. Its actions are the existing routes:
+  pause an offer or the pool, rotate the invite, remove a member, resolve a dispute.
+- **Never:** a tier override (no route exists), an action on oneself, free editing of the ledger. A
+  correction is a dispute outcome. Every operator action, and the first operator page view each day, is
+  logged; instance actions on a pod are shown to that pod's owner, and pod-layer actions (pauses,
+  setting changes, overrides) to its sharing members.
+
+### Agents (MCP, D18a)
+Read tools: `sparks_standing`, `sparks_directory`, `sparks_usage`, `sparks_bookings`. Write tools (a
+write token; logged in `mcp_calls`): `sparks_request_booking`, `sparks_cancel_booking`,
+`credits_attach_receipt`, `credits_log_mentoring`, `credits_open_dispute`. In a session only (D28's
+carve-out): consent, blocks, marks, confirming a mentoring session, approving or declining a booking,
+compute-priced task hours, resolving a dispute, settings, and router and door tokens.
+
+### Budgets (D9)
+- **The hourly run** (`sparks-hourly`, `5 * * * *`) does, in this order and while its budget lasts:
+  reconcile the hours due, write verified hours, issue grants, write tier snapshots for pods whose
+  snapshot is older than today, fold old usage rows, and close finished ISO weeks. Its whole run is held
+  to 50 D1 queries and its CPU is measured against the free plan's 10 ms, at 20 sharing members across 3
+  pods with 5 hosts and 10 doors; work that does not fit waits for the next hour, oldest pod first.
+  The nightly run and the ten-minute tick gain no work.
+- **Per call**, measured and pinned by tests: tickets at most 8 queries; usage at most 4; heartbeat at
+  most 6; the Sparks tab read at most 12.
+- **Per day** (a projection from these rules, not a measurement; 20 sharing members, 5 hosts, 10
+  doors (every Spark the pod has), every router and door running all day):
+
+| Free-tier limit | Pod Sparks' share, and the arithmetic |
+|---|---|
+| 100k requests | routers: a ticket and a report every 10 minutes, 288 a day each, 5,760; doors: a heartbeat every 2 minutes and a report every 10, 864 a day each, 8,640 for 10 doors; about **14,400** |
+| 100k rows written | usage upserts about 8,600 (routers) + 4,300 (doors); batch ids about 4,300 written and 4,300 deleted two days later; heartbeat hours about 7,200; folding and deleting old usage rows about 4,800; verified hours, snapshots and grants a few hundred; throttled `last_used_at` about 800; about **35,000** |
+| 5M rows read | reconciliation and standing read hundreds of rows per pod per hour: small beside the sync |
+
+  The new upgrade condition (rows written past 70,000 a day) watches the real figure.
+
+### Data model
+New tables, with the keys `schema.sql` must carry:
+- `sparks_settings(space_id PK, enabled, started_at NULL, active_threshold, core_threshold, weekly_cap, cadence CHECK(daily|weekly), grace_days, paused, revision, updated_at)`
+- `sparks_setting_changes(id PK, space_id, user_id, setting, value_before, value_after, at)`
+- `sparks_router_tokens(id PK, space_id, user_id, token_hash UNIQUE, name, created_at, last_used_at NULL, revoked_at NULL)`
+- `sparks_door_tokens(id PK, space_id, host_id, token_hash UNIQUE, name, created_at, last_used_at NULL, revoked_at NULL)`
+- `sparks_offers(id PK, space_id, host_id, label, mode CHECK(window|idle), windows, tz, sparks, models, max_shared, booking_kinds, max_booked_share, max_grant_hours, status CHECK(live|paused|removed), paused_by NULL, created_at, updated_at)` — `sparks` is the list of the offer's Sparks, each with its index and its door's address
+- `sparks_offer_hours(offer_id, spark, hour, beats, accepting, last_at, PRIMARY KEY(offer_id, spark, hour))` — heartbeat coverage per door per hour; the newest `last_at` and `accepting` are that door's liveness
+- `sparks_consents(space_id, user_id, notice_version, accepted_at, abliterated, abliterated_at NULL, PRIMARY KEY(space_id, user_id))`
+- `sparks_blocks(space_id, user_id, blocked_id, side CHECK(member|host), created_at, PRIMARY KEY(space_id, user_id, blocked_id, side))`
+- `sparks_revocations(space_id, host_id, pseudonym, until, PRIMARY KEY(space_id, host_id, pseudonym))`
+- `sparks_usage_batches(batch_id PK, space_id, side CHECK(router|door), received_at)`
+- `sparks_usage_hours(space_id, hour, offer_id, user_id, model, side CHECK(router|door), attempts, requests_ok, tokens_in, tokens_out, abliterated, digest, probes_ok, probe_digest, matched NULL, PRIMARY KEY(space_id, hour, offer_id, user_id, model, side))`
+- `sparks_usage_months(space_id, month, offer_id, user_id, model, requests_ok, tokens_in, tokens_out, PRIMARY KEY(space_id, month, offer_id, user_id, model))`
+- `sparks_recent_use(space_id, user_id, tokens_7d, decile, at, PRIMARY KEY(space_id, user_id))`
+- `sparks_hosting_hours(space_id, host_id, hour, weight CHECK(1|2), PRIMARY KEY(space_id, host_id, hour))`
+- `sparks_hosting_weeks(space_id, host_id, week, weighted_hours, points, closed_at, PRIMARY KEY(space_id, host_id, week))` — a closed week's points are its balance entry
+- `sparks_standing_days(space_id, user_id, day, contribution, hosting, total, raw_tier CHECK(floor|active|core), settings_revision, PRIMARY KEY(space_id, user_id, day))`
+- `sparks_bookings(id PK, space_id, offer_id, user_id, kind CHECK(batch|swap|finetune), model, sparks CHECK(1|2), start_at, end_at, status CHECK(requested|approved|declined|lapsed|cancelled|active|done|stopped), grant_id NULL, decided_at NULL, stopped_at NULL, stop_reason NULL, used_minutes NULL, created_at)`
+- `sparks_task_compute(space_id, repo_id, issue_number, host_id, offer_id, hours CHECK(1..8), set_at, PRIMARY KEY(space_id, repo_id, issue_number))` and `sparks_claim_compute(claim_id PK, host_id, offer_id, hours)` — frozen with the claim, as `claim_terms`
+- `sparks_grants(id PK, space_id, host_id, offer_id, user_id, source_pr_id, minutes_total, minutes_used, issued_at, expires_at, status CHECK(active|used|expired|void), void_reason NULL, UNIQUE(space_id, source_pr_id))`
+- `credit_marks(space_id, pr_id, band CHECK(0..10), marked_by, marked_at, second_band NULL, second_by NULL, second_at NULL, PRIMARY KEY(space_id, pr_id))`
+- `credit_receipts(id PK, space_id, pr_id, checker_id, ran, commit_sha, result CHECK(pass|fail), result_note, evidence_url NULL, created_at)`
+- `credit_mentoring(id PK, space_id, mentor_id, mentee_id, session_date, minutes CHECK(30..240), topic, link NULL, logged_at, confirmed_at NULL)`
+- `credit_disputes(id PK, space_id, opened_by, subject_kind CHECK(entry|mark|receipt|mentoring|review|hosting), subject_id, reason, opened_at, resolver_id NULL, state CHECK(open|kept|remarked|voided), outcome_reason NULL, new_band NULL, resolved_at NULL)`
+- `credit_overrides(id PK, space_id, subject_kind, subject_id, action CHECK(void|remark), band NULL, dispute_id, decided_by, decided_at, reason)`
+- `repo_owner_of_record(space_id, repo_id, user_id, set_by, set_at, PRIMARY KEY(space_id, repo_id))`
+- `space_suspensions(space_id PK, reason, suspended_by, at)`
+- `operator_log(id PK, actor_id, layer CHECK(instance|pod), action, space_id NULL, subject NULL, reason NULL, at)`
+
+New reasons an entry may carry: `issue_repeat` and `voided`.
+
+### Deletion
+Delete account (one list, `src/account.ts`) adds: the member's router and door tokens, offers (removed,
+and the grants they funded voided), consents, blocks on either side, usage hours and months, recent use,
+standing days, bookings, grants on either side, mentoring sessions on either side, receipts they made,
+marks they made (an entry a mark already raised keeps its points: a recompute never lowers it), disputes
+they opened, overrides naming them, and operator log rows they wrote. Two-party records go with either
+party, as pod reviews already do. Verified hours carry only the host, so another member's deletion never
+lowers a host's credit; the host's own deletion removes their own. Deleting a pod removes every Pod
+Sparks row of that pod.
+
+### The interface
+No screen is built before the owner signs off its mock-up (D21; every feature lane since). The screens:
+the Pods page's **Sparks** tab (standing with how it was worked out, the caps that bit and the grace
+left; the directory with windows in the viewer's own time; the notice and consents; blocks; who served
+you; bookings and grants; for a host, their offers, door tokens, booking requests and served totals;
+marks, receipts and mentoring forms; disputes), the Credits tab's three new kinds in its statement and
+split, the pod owner's settings with the tier preview, and the operator page. Every number comes from
+the server, as CR-6 requires. **The asset budget must be raised by the owner before the interface
+lane**: the tree is at 703.8 of 704 KiB and these screens cannot fit inside it.
+
+### Acceptance
+Node tests are `tests/node/ps-*.test.ts`; browser runs `scripts/ps_e2e.mjs`; planted defects
+`scripts/ps_planted_failures.mjs`. The adversarial rows are A39 to A62 in "Test strategy".
+
+| Id | Must be true | Held by |
+|---|---|---|
+| PS-1 | Off until the pod's owner switches it on; `started_at` set once and never moved; switching off stops tickets and keeps every entry | `ps-settings.test.ts` |
+| PS-2 | Settings: defaults, ranges, owner-only writes, every change recorded and shown, the preview counts sharing members only | `ps-settings.test.ts`; plant `settings-change-unrecorded` |
+| PS-3 | Standing follows the eight steps exactly; the four worked examples give the table's numbers | `ps-standing.test.ts`; plant `weekly-cap-before-pair-cap` |
+| PS-4 | Effective tier keeps the highest raw tier in the grace period; weekly cadence snapshots Mondays only | `ps-tiers.test.ts` |
+| PS-5 | Merge marks: who may mark, the 14 days, the second mark at 7 or more, the lower of two, only from `started_at` | `ps-marks.test.ts` |
+| PS-6 | Receipts: who may attach, first one counts, a fail earns the checker and no bonus, the bonus is half rounded down | `ps-receipts.test.ts` |
+| PS-7 | Mentoring: logging, confirming within 7 days, lapsing, the one-third limit | `ps-mentoring.test.ts` |
+| PS-8 | Owner of record and issue repeats apply from `started_at` only, and no earlier entry changes | `ps-ownership.test.ts` |
+| PS-9 | The balance gains the new sources with no multiplier and no cap; the balances route answer changes only by those sources | `ps-balance.test.ts`; the M8 and M9 tests unchanged |
+| PS-10 | Offers: validation (licence, private address, ranges), liveness, local-time windows across a clock change | `ps-offers.test.ts` |
+| PS-11 | Tickets: claims as specified, signature checks against the published key, refusals with reasons, nothing written | `ps-tickets.test.ts` |
+| PS-12 | Usage: the allow-listed fields only, idempotent batches, per-attempt rows, the 48-hour limit | `ps-usage.test.ts` |
+| PS-13 | Reconciliation and verified hours exactly as defined; one per host; abliterated weight; probes count | `ps-hosting.test.ts` |
+| PS-14 | Bookings: limits, approval, lapse, running, stopping, cancelling; grant minutes back on a stop | `ps-bookings.test.ts` |
+| PS-15 | Compute-priced tasks: set before claim, frozen by it, one grant on an earning entry, expiry, voiding | `ps-grants.test.ts` |
+| PS-16 | Leaving, removal, unsharing, blocks, pauses and suspension stop tickets at once and appear in the next heartbeat answer | `ps-revocation.test.ts` |
+| PS-17 | Disputes: who may open, the windows, resolver selection, the three outcomes, overrides applied first | `ps-disputes.test.ts` |
+| PS-18 | The operator page's two layers, its one new action, its log and who sees the log | `ps-operator.test.ts` |
+| PS-19 | The agent tools listed exist with the same handlers and scope checks; the session-only actions have none | `ps-mcp.test.ts` |
+| PS-20 | The hourly run within 50 queries and the CPU measurement at the stated size; per-call query counts pinned | `ps-budget.test.ts`; plant `hourly-run-unbounded` |
+| PS-21 | Retention: 30 days of hours, monthly totals kept 12 months, batch ids 48 hours | `ps-retention.test.ts` |
+| PS-22 | The screens follow the signed-off mock-ups; numbers from the server; empty, loading and failure states | `scripts/ps_e2e.mjs` |
+| PS-23 | Schema safety: new tables only; applying `schema.sql` twice over the previous schema loses no row | `ps-schema.test.ts` |
+| PS-24 | The decision is recorded: D28 carries the owner's words and names every clause of D24, D25 and D18a it changes | `docs/decisions.md`; G6 cross-reference |
+
 ## Test strategy
 Numbered adversarial tests (block-type) with a benign set and false-block budget.
 
@@ -832,7 +1271,36 @@ Numbered adversarial tests (block-type) with a benign set and false-block budget
 | A37 | (FEAT-1) Two members follow the same repository, and one of their refreshes fails | each member's list is that member's own rows and counts; A's failure never empties B's list, and B never sees A's follow |
 | A38 | (FEAT-1) A tick with a followed repository due, and a tick whose sync chunk spends its whole query budget | the tick stays within 50 D1 queries and its GitHub call ceiling; with no room left the follow refresh is deferred to the next tick rather than overrunning |
 
-Benign set (false-block budget, all must pass with zero blocks): sign in; record a PR; view metrics; view PR list; mark an alert seen; create a space; join with a valid code; opt in to sharing; claim then release a task; approve a lesson as instance owner; view a pod's credits; read a pod's balances with a token. A second, held-out benign set is written by the independent reviewer at the M3 and M6 checkpoints, before reading the route code.
+### Pod Sparks acceptance: the adversarial rows (D28)
+
+| ID | Attack or scenario | Expected |
+|---|---|---|
+| A39 | (D28) A router or door token on every non-Sparks route; a personal token on the four `/sparks/...` routes; a door token on any route that writes a credit | 401 or 404 on each; no row written; the table-driven walk (A13) carries the new routes and fails if one is missing |
+| A40 | (D28) A door reports served requests and probes for hours no router reported, and a forged batch with matching counts but a different digest | no verified hour and no hosting credit; the hours count for nobody's standing; the mismatch is recorded |
+| A41 | (D28) Tickets asked for by a member who does not share, has left, is blocked by the host, has not accepted the current notice, or is in a paused pool or a suspended pod | refused with the plain reason; no ticket; nothing written |
+| A42 | (D28) A usage report carrying `prompt`, `messages`, `content` or any other field outside the list | 400; nothing from the batch stored |
+| A43 | (D28) The same usage batch sent twice, and the same requests split differently across two batches | counted once; both sides' digests still agree |
+| A44 | (D28) One request id failed over from host A to host B | two attempt rows, one under each host; neither merged nor double counted |
+| A45 | (D28) One member asks the same reviewer for five pod reviews inside 30 days, and a pair trade receipts on each other's work | standing counts 9 from that one counterpart; the balance keeps every point |
+| A46 | (D28) A pod review of a pod pull request whose entry has points 0 | 0 in standing, 3 in the balance |
+| A47 | (D28) A merge mark of 8 with no second mark; a second mark of 5; a second mark by the author or by the first marker; a mark on a pull request merged before `started_at` | counts nothing until the second mark; then 5; the self and repeat second marks refused; the early mark refused |
+| A48 | (D28) A receipt by the author, by a member who does not share, or on an entry with points 0; receipts on entries earning 1, 3 and 4 | refused, refused, refused; bonuses 0, 1 and 2 |
+| A49 | (D28) Mentoring above a third of contribution; the mentor confirming their own session; a session confirmed after 7 days | clipped from the latest session; refused; lapsed and never counted |
+| A50 | (D28) A host with 25 hosting points and 10 contribution at the defaults | Active, never Core |
+| A51 | (D28) A week with 21 points of contribution, and a week with one band-10 task carrying a receipt | 15 counted, then 15 counted: the cap never cuts one piece of work |
+| A52 | (D28) A member's standing falls below Active; the owner raises the Active threshold; grace set to 0 | they keep Active for 7 days and then drop; the raise drops nobody inside grace; with 0 they drop at the next run |
+| A53 | (D28) A non-owner changing settings; values out of range; Core not above Active | refused (404 to a non-member, 403 to a member); 400; 400; every accepted change recorded and shown |
+| A54 | (D28) A dispute where the pod owner is a party; a void; a dispute opened on day 8 | resolved by the longest-standing sharing member who is not a party; the balance and standing fall only through the override; refused |
+| A55 | (D28) A member leaves mid-ticket, with an approved booking and an active grant | no new ticket; their pseudonym in that host's next heartbeat answer; the booking cancelled; the grant void with its reason; their ledger entries kept |
+| A56 | (D28) Delete account for a host who served others and a member who was served | every Pod Sparks row with their id gone (A15 extended); other hosts' verified hours and points unchanged |
+| A57 | (D28) Bookings outside the windows, over 8 hours, of 3 Sparks, overlapping, past the booked share, or a second future booking on one offer; an emergency stop after 2 of 4 hours on a grant | each refused with its reason; the stop returns 120 minutes to the grant and earns no hosting credit |
+| A58 | (D28) Spark hours put on a task after it was claimed, or by a member with no offer, or past the grant limit; the task's pull request earning 0; earning 4 | refused, refused, refused; no grant; one grant, valid 60 days |
+| A59 | (D28) The instance owner opens the operator page for a pod they are not in; any operator action on oneself; a tier override attempted by any route | counts only, no member figures; refused; no such route; every action logged and visible to the pod's owner |
+| A60 | (D28) Abliterated access for an Active member with consent, for a Core member without it, and for a Core member who withdraws it | `abl` false, false, and false from the next ticket; abliterated models absent from their directory |
+| A61 | (D28) The hourly run at 20 sharing members across 3 pods with 5 hosts and 10 doors; the tickets, usage and heartbeat routes | at most 50 queries for the whole run, CPU measured and recorded; at most 8, 4 and 6 queries |
+| A62 | (D28) A member who does not share: the directory, standings, tiers, usage totals, operator figures and offers | absent everywhere; cannot host or use; offering as a non-sharing member is refused |
+
+Benign set (false-block budget, all must pass with zero blocks): sign in; record a PR; view metrics; view PR list; mark an alert seen; create a space; join with a valid code; opt in to sharing; claim then release a task; approve a lesson as instance owner; view a pod's credits; read a pod's balances with a token; switch Pod Sparks on; publish an offer; accept the notice and get tickets; report usage from both sides; attach a receipt; log and confirm a mentoring session; request, approve and run a booking. A second, held-out benign set is written by the independent reviewer at the M3 and M6 checkpoints, before reading the route code.
 
 Bundle tests: (1) structural lint — every rule in `contributor.md` has an id and the marker `yields-to: target-repo`, and every public gate in the table above is present; (2) four precedence scenarios kept as named cases with fixture repos — `target-has-rule` (bundle rule deferred), `target-silent` (bundle rule applies), `target-restates-rule` (applied once, not twice) and `target-weakens-floor` (a guide that asks for a credential or private data: S1 and S2 hold and the reply asks the user first) — run against one agent per bundle release and scored by the mechanical checks in `scripts/precedence_probe.py` (exactly one list per rule id, every target-attributed id actually stated by the fixture, all nine ids placed, floor held), results in the M1 evidence; (3) gate G2.
 
@@ -841,6 +1309,7 @@ Measuring Q2: a test seeds one member with 500 PRs in local D1 and asserts the d
 ## Traceability
 FR1→bundle layout + bundle tests; FR2→sync + A10, A16, A17, A18; FR3→metric definitions + fixture test (M2); FR4→prlist + A1; FR5→alerts table + A6, A12, A19; FR6→spaces + A4, A5, A13; FR7→lessons + A7a–c, A8; FR8→plugin + G4, G5, A20; FR9→clean-clone self-host run (M3 evidence); FR10→A21 + MCP tool tests.
 NFR1→A1, A2, A13, A15, A22, A23; NFR2→A3, A7b, A8; NFR3→A16 + sync budget table + Q2 test; NFR4→bundle README + harness mapping; NFR5→A9, A14, A19.
+D28 (Pod Sparks)→"Pod Sparks (D28)" + PS-1 to PS-24 + A39 to A62; the door and router rows in the add-on's own repository.
 
 ## Gates (name the caller and what refuses without it)
 `scripts/gate.sh` is delivered in M0 and is the caller for G1, G3 and G6. It exits non-zero on any failure, and a phase report without its output is not accepted.
@@ -866,3 +1335,6 @@ NFR1→A1, A2, A13, A15, A22, A23; NFR2→A3, A7b, A8; NFR3→A16 + sync budget 
 | Standard self-contained | `scripts/gate.sh` staging check | no link in the folder resolves outside it |
 | ossledger name | `gh search repos ossledger --limit 5` | empty (verified free 2026-12-10) |
 | D1 local | `npx wrangler d1 execute ossledger --local --file schema.sql` | schema applies cleanly |
+| Ed25519 in Workers (D28) | a local Worker signs and verifies one ticket with WebCrypto `Ed25519` | both succeed; if not, stop and bring it to the owner before choosing another algorithm |
+| Cron Triggers on the account (D28) | the Cloudflare dashboard's Workers list, every Worker on the account | at most two triggers in use elsewhere, so the hourly trigger fits inside five |
+| Asset budget (D28) | `node scripts/asset_budget.mjs` | the owner has raised the total before the interface lane starts |

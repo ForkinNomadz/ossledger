@@ -136,6 +136,23 @@ In one run, inside 50 D1 queries, including at 20 members across 3 pods:
   statement can show its working. The pod owner can view every entry (`credits?audit=1`); a member
   sees their own entries and the pod's totals.
 
+### Pod Sparks (D28: specified, not built yet)
+
+Members share the pod's idle Sparks, and access comes from recent work, never from spending.
+
+- **Two halves.** OSSLedger holds the rules and the record: standing and tiers, the directory of
+  hosts, access tickets, usage counts, bookings, grants and disputes. The add-on, in its own
+  repository, runs on members' machines: a **door** beside each host's model server and a **router**
+  on each member's machine that their agent talks to.
+- **A request.** The router asks OSSLedger for tickets (signed, 15 minutes), picks a live host that
+  serves the model, and sends the request straight to that host's door over the pod's private
+  network. The door checks the ticket offline and queues fairly by tier. Prompts and answers never
+  pass through OSSLedger.
+- **Counting.** Both the router and the door report counts every 10 minutes. An hourly run matches
+  the two sides, credits verified hosting hours and works out each member's tier once a day.
+- **Standing.** The last 30 days of credits after caps: Floor (every sharing member), Active and Core
+  by the pod's thresholds. Abliterated models are Core only.
+
 ### Alerts and Discord
 
 - A rule match writes an alert row (`alerts`) with a dedup key.
@@ -199,13 +216,16 @@ Every table, column and key is listed under "Data model (D1)" in [tech-spec.md](
 | The public health route leaks nothing | No per-member fields in it | A23 |
 | A member can leave completely | Delete-account removes every row | A15 |
 | Scheduled work cannot run away | Per-run call and query budgets; the nightly run is tested whole | A16, `tests/node/followup-nightly-budget.test.ts` |
+| Pod Sparks: no host can mint credit, and no content reaches OSSLedger | Door and router tokens reach four routes only and write no credit; usage reports accept listed count fields only; hosting needs both sides (D28) | A39, A40, A42 |
+| Pod Sparks: access ends when membership does | Short tickets, revocations in every heartbeat answer (D28) | A41, A55 |
 
 ## 6. Budgets and limits
 
 - **Sync tick:** at most 10 GitHub calls and 50 D1 queries per run. **Nightly run:** at most 50 D1
   queries for the whole run (it measured 49 at 20 members, 3 pods).
-- **Cron triggers:** two of the five the free plan allows. Static asset requests are free and
-  never invoke the Worker.
+- **Cron triggers:** two of the five the free plan allows today; Pod Sparks (D28) adds an hourly
+  third, held to 50 D1 queries for its whole run. Static asset requests are free and never invoke
+  the Worker.
 - **GitHub search** returns at most 1,000 results per query; a larger account is imported to that
   mark and told so, never silently cut.
 - **Interface assets:** 704 KiB total (code, styles, shaders), no single file over 128 KiB; fonts

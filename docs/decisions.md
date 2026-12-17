@@ -183,7 +183,107 @@ not clear enough or not well explained, too brief."* A1 (Explainer) signed off.
   emphasised, Good to know, Questions people ask); deep link, Previous / Next through all 15
   topics, "Go to <page> →"; every number still from `HOW_FACTS`.
 
+## D28 — Pod Sparks: the pod's Sparks, shared by merit tier (owner, 2026-12-16). Amends D24 and D25
+The owner chose Option 1, "Merit tiers", from the third proposal (after two rounds of member
+feedback and an independent review that returned CHANGES REQUIRED with three blocking findings).
+The owner's answers to the review's open decisions, in their words: *"1. per-pod setings we need to
+come up with a default and allow the defaults to be set as config by pod owner. 2. bans as proposed -
+1.5x with reprooduction receipts. 3. think carefully on this and put a placeholder based off best
+judgemen 4. no abilierated models should be included for the relevant tier only. 5. nothing gets
+deffered, no technical debt, 7. yes, but allow it to be configurable 8. this has already been
+approved so we can mention/quote in the read me. 9. agree"*. D24 and D25 are not edited; this records
+what changed around them. The exact rules, numbers and tests are in `docs/tech-spec.md`, "Pod Sparks
+(D28)".
+
+**What changes in D24, D25 and D18a**
+- **D25, "this repository's part is one thing"** is replaced. OSSLedger now holds the credits and
+  tiers, the directory of hosts, the usage ledger, the access tickets, consents and blocks, bookings
+  and compute grants, disputes and the pod's Sparks settings. The add-on keeps its own repository, as
+  D25 says (owner, 2026-12-11: *"small repo that plugs in"*): the door on each host and the router on
+  each member's machine. The balances route stays as it is.
+- **D25, "a low balance waits longer but is never locked out"** holds for every shared model: every
+  offer serves every tier, with a guaranteed share for the lowest. It is replaced for one class of
+  model only: **abliterated models are served to Core members only** (owner answer 4).
+- **D25's other rules hold:** a machine's owner always comes first, and that includes a fixed window;
+  only time the owner is not using is shared; priority is an order, never a purchase; group-owned
+  hardware only; no sharing of paid subscriptions or provider keys.
+- **D25's four open points are settled:** prompt privacy (below); point farming (the caps, marks and
+  disputes below); leaving a pod (access ends within one ticket lifetime, at most 15 minutes, and at
+  once on any door that has polled since); keys (OSSLedger signs short-lived tickets, hosts check them
+  without calling back, and a member's personal token never leaves their machine).
+- **D24, "traceable ... from GitHub's public record"** is restated: **every credit has a stored
+  evidence record.** Credits that come from GitHub are still recomputed from GitHub; hosting, check
+  and mentoring credits are recomputed from their own evidence rows.
+- **D24, "what earns"** is extended: a band marked after merge on a pull request that had no price
+  (only for pull requests merged after the pod switched Pod Sparks on), hosting, reproduction checks
+  and mentoring.
+- **D24, "a recompute never lowers an entry"** holds, with one recorded exception: the outcome of a
+  dispute (a re-mark or a void), decided by a resolver who is not a party to it.
+- **D18a, "agents can do everything a member can"** holds, with a carve-out: consent, blocks, marks,
+  confirming a mentoring session, approving a booking, putting hardware behind a task, resolving a
+  dispute and changing pod settings are done by a person in a session. Every other Pod Sparks action
+  and read has an agent tool.
+- **D9:** a third Cron Trigger (hourly) is used, three of the five.
+
+**The rules**
+- **Standing and tiers.** A member's standing is what they earned in the pod in the last 30 days,
+  after caps. Floor is every member who shares with the pod; Active and Core need the pod's
+  thresholds; Core also needs at least half its threshold from contribution rather than hosting, so
+  hosting alone reaches Active but never Core. Tiers are worked out daily and a member keeps the
+  highest tier they held in the grace period. Credits are never spent: standing sets an order and a
+  model class, and using the pool lowers nothing.
+- **Per-pod settings, set by the pod's owner, with defaults:** Active 10, Core 30, weekly cap 15,
+  worked out daily, 7-day grace (owner answers 1 and 7). Every change is recorded and shown to the
+  pod's members with the old and new value; the grace period means no change drops anyone at once.
+- **The weekly cap (owner answer 3: a placeholder on best judgement).** 15 points a week from
+  everything except hosting, which keeps its own cap of 5. 15 is the largest single contribution the
+  standard allows (band 10 with a reproduction receipt), so the cap never cuts one piece of work; it
+  only limits stacking. Active is reachable in one good week, Core needs two. The cap applies to
+  standing only: the balance keeps every point. To be looked at again with real numbers at week two
+  of the pilot.
+- **Marking (owner answer 2).** The bands as proposed: 0 nothing, 1 small, 2-3 standard, 4-6
+  substantial, 7-10 major. A pull request with a reproduction receipt (someone other than the author
+  re-ran its evidence and recorded what they ran and what came out) counts 1.5 times towards standing,
+  rounded down; whatever model the author used. A band of 7 or more marked after merge needs a second
+  marker. A pod review of a pull request marked 0 does not count towards standing.
+- **Anti-farming.** Reviews, checks, mentoring and the receipt bonus from any one other member count at
+  most 9 points in 30 days; mentoring counts for at most a third of a member's contribution standing;
+  only work merged into someone else's repository earns, and an organisation-owned repository has a
+  named owner of record.
+- **Hosts.** Each host sets their windows (local time and time zone) or only-when-idle, the models
+  (each with its licence), the members they will not serve, and a kill switch. A verified hour is an
+  hour in which the host's offer was live and at least one other sharing member's router confirmed it,
+  from both sides; counted per host, not per Spark. 1 point per 10 verified hours, at most 5 a week. No
+  credential a host holds can write a credit.
+- **Abliterated models (owner answer 4).** Core only, only from hosts who list them, only with the
+  member's consent to a prompt log kept on the host's machine for at most 30 days and never sent to
+  OSSLedger. They weigh double in a member's recent use, and an hour serving them counts double
+  towards the host's 10 hours.
+- **Whole-Spark booking and compute-priced tasks (owner answer 5: nothing deferred).** A member books
+  one or two Sparks for a batch run, a model swap or a fine-tune from the host's own recipe, at most 8
+  hours, inside the host's windows, approved by the host. A host may put Spark hours behind a pod task
+  before it is claimed; when the work earns, the contributor receives a grant of that host's time,
+  valid for 60 days, which books without asking again. A grant is the host's hardware, not credits.
+  An emergency stop gives back the unused time and earns no hosting credit.
+- **Privacy.** A notice before the first request and whenever it changes. Prompts and answers go
+  straight from the member's router to the host and never to OSSLedger, which stores counts only. A
+  host can read and alter what passes through its door, and the notice says so. Hosts see a
+  pseudonym, not a login. Answers from another member's Spark are untrusted: the router strips tools
+  for any host the member has not marked trusted. Usage rows are kept 30 days, then monthly totals; a
+  pod owner sees totals only. Using or hosting requires sharing with the pod (D22).
+- **Disputes.** A member may dispute their own entries, and the pod owner any entry, within 7 days.
+  The resolver is the pod owner, or, when the owner is a party, the longest-standing sharing member who
+  is not. Outcomes: keep, re-mark, void, each with a reason.
+- **The operator page (owner answer 9).** One owner-only page for OSSLedger and Pod Sparks together.
+  The instance layer shows counts and health, never a member's figures in a pod the viewer is not in;
+  the pod layer gives a pod owner their pod's controls. No tier override, no action on oneself, and
+  every action is logged where the pod's owner can see it. Corrections only add, or void with a reason.
+- **Governance.** Pod settings are the pod owner's, recorded and shown. There is no hosts' council.
+- **The pilot.** One month: Loctus's 2 Sparks 07:00-14:00 UK, one only-when-idle host, at least one
+  member with no Sparks, the notice and opt-outs first. It stops on any privacy incident, a dispute
+  open longer than 7 days, or a host pulling out.
+
 ## Build order (binding)
 contributor standard (folder in this repo) → platform core v1 (ledger + metrics) → multi-user auth → group spaces/leaderboards → shared tasks + MCP → Discord alerts + lessons-upstream loop → Hermes Desktop plugin. Each phase is test-gated and stops for owner review before the next. Bundle content work may be opened to the group as soon as the bundle skeleton is accepted (it does not depend on the platform).
 
-Near-future, in this order once the phases above have landed: repo rotation (D23, with shared tasks), credits (D24), then inference access (D25, in its own repository).
+Near-future, in this order once the phases above have landed: repo rotation (D23, with shared tasks), credits (D24), then inference access (D25, in its own repository), now Pod Sparks as D28 records it: OSSLedger's side in this repository, the door and the router in the add-on's own.

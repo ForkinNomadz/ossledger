@@ -1,8 +1,9 @@
 # Build plan and status — OSSLedger + OSS Contributor Bundle
 
 Built in phases. Each phase had its own acceptance tests, and the gate (`scripts/gate.sh`) had to
-pass before the next one started. Everything through M8 is built and tested. M9 is designed and waits
-on its own repository.
+pass before the next one started. Everything through M8 is built and tested. M9, Pod Sparks (D28),
+is specified and not started: OSSLedger's side is built here, the door and the router in the add-on's
+own repository.
 
 ## M0 — Preflight
 Worker skeleton with `/health`, the D1 schema applied locally, `scripts/gate.sh` (G1 secret scan,
@@ -54,13 +55,39 @@ and not-now; the starvation guard; the rotation view in Pods, and the same actio
 Per-pod, earn-only balances; points from a mapped label or set on the task; review rounds
 subtracted; one entry per merged pull request; the statement, the audit view and the week history.
 
-### M9 — Inference access (D25) — built in its own repository
-- Depends on: M8.
-- In this repository: the read-only balances route for a pod, behind a `read` personal token,
-  covered by the scope test.
-- A member who does not share with the pod (not opted in, or left) is not in the route's answer: the add-on cannot order them until they opt in, and must treat their absence as not eligible, never as a zero balance. The route's exact wording is in `docs/tech-spec.md`, "Balances route (M9, D25)".
-- In the add-on's repository: its own plan, threat model and tests. It is not started until the four
-  open points in D25 are settled with the owner.
+### M9 — Pod Sparks (D28; was "Inference access", D25)
+- Depends on: M8. D28 settles D25's four open points, so the add-on may start once lane 0 is signed off.
+- What it is, the rules and every acceptance row: `docs/decisions.md` D28 and `docs/tech-spec.md`,
+  "Pod Sparks (D28)" (PS-1 to PS-24, A39 to A62). The balances route (A29, A30) is unchanged; a
+  member who does not share is still not in its answer, and the add-on must read that absence as not
+  eligible, never as a zero balance (tech-spec, "Balances route (M9, D25)").
+- The add-on's repository carries its own plan, threat model and tests (D25), written in lane 0 and
+  checked against the contract in this repository.
+
+**Lanes.** Lane 0 freezes the contract; then two workers can run side by side, one on this
+repository and one on the add-on's. Lanes A and E edit the same files (`schema.sql`,
+`src/routes.ts`, the deletion list, the tech-spec), so they are one worker's, in order. A build round
+is one worker session ending at the gate.
+
+| Lane | What | Depends on | Rounds |
+|---|---|---|---|
+| 0 | The contract: D28, the tech-spec section, the add-on's plan, threat model and test plan; owner sign-off and an independent re-review | — | 0-1 (written; review left) |
+| A1 | Credits and standing: settings, merge marks, receipts, mentoring, owner of record, issue repeats, disputes and overrides, standing, tiers, the new balance sources | 0 | 3-4 |
+| A2 | Access and ledger: router and door tokens, tickets and keys, offers, heartbeat, revocations, usage, reconciliation, verified hours, retention, the hourly run and its budget | A1 | 3-4 |
+| A3 | Bookings, compute-priced tasks and grants, the operator page's routes, the agent tools | A2 | 2-3 |
+| E0 | Mock-ups of every new screen for the owner's sign-off | 0 | 1 |
+| E | The interface, after the owner raises the asset budget | A3, E0 | 3-4 |
+| C | Add-on: the door (ticket checks, order and concurrency, owner-first idle detection, kill switch, request filter, probes, reports, abliterated log, booking enforcement) | 0 | 3-4 |
+| D | Add-on: the router (tickets, failover, reports, probes, tool stripping, the local log, the notice gate) | 0 | 2-3 |
+| H | Add-on: the booking runner (batch, swap, the fine-tune sandbox) | C | 2-3 |
+| F | Privacy notice text, install guides, the pilot runbook, the test plan | 0 | 1-2 |
+| G | Pilot set-up and the real-machine test, then the month | A, C, D, E, F, H | 1-2 |
+
+**Sizing.** One worker: 21 to 30 rounds after lane 0's review. Two workers: this repository's worker
+runs A1, A2, A3 then E (11 to 15 rounds; E0's mock-ups are drawn alongside by the designer) while the
+add-on's runs C, D, H and F (8 to 12), then both meet for G: about 12 to 17 rounds of wall time after
+lane 0. These replace the earlier "7-9 / 10-14" figures, which did not add up and left booking,
+compute-priced tasks and the operator page out.
 
 ## Later features
 
